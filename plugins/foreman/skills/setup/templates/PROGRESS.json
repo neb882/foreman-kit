@@ -1,0 +1,52 @@
+{
+  "updated": "2026-01-01",
+  "about": "Where the project stands. The main session reads it first after any restart and is the only one that edits it. docs/PIPELINE.md says how work is run.",
+  "goals": [
+    {
+      "id": "G1",
+      "name": "An example goal: say in a few words what it is for",
+      "decides": "This is an example. The decision the goal settles, and what happens for each answer.",
+      "status": "open",
+      "rounds": 0,
+      "orders": ["XX-01"],
+      "outcome": ""
+    }
+  ],
+  "in_flight": [
+    {
+      "order": "XX-01",
+      "with": "An example: foreman:builder on branch xx-01",
+      "sent": "2026-01-01 12:00",
+      "report": "docs/reports/XX-01.md"
+    }
+  ],
+  "next": [
+    "An example: the next thing to do, in one sentence."
+  ],
+  "decisions_in_force": [
+    {
+      "date": "2026-01-01",
+      "what": "An example: what the owner decided.",
+      "why": "An example: the reason they gave."
+    }
+  ],
+  "open_questions": [
+    "An example: a question only the owner can answer."
+  ],
+  "for_the_owner": [
+    "An example: something waiting for the owner to look at or approve."
+  ],
+  "dead_ends": [
+    "An example: an idea that was refuted, how, and where its report is, so that nobody tries it again."
+  ],
+  "deferred": [
+    "An example: XX-01, a finding left for later, and what it is."
+  ],
+  "retired_rules": [
+    {
+      "rule": "An example: a rule that no longer holds.",
+      "retired": "2026-01-01",
+      "why": "An example: why its reason no longer holds."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "foreman",
+  "description": "A main session that writes work orders, builders that carry them out, readers and reviewers, and state kept in the repository: the shared roles, skills and templates.",
+  "author": {
+    "name": "the owner"
+  }
+}

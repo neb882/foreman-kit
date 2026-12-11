@@ -7,9 +7,9 @@ comes back. Everything that matters is kept in files in the project, not in the 
 The owner built this process by hand in five projects and copied it from each to the next. This repository holds
 the shared part as two Claude Code plugins, so that a project keeps only what is its own.
 
-**Standing:** first version, 2026-12-11. The marketplace file and `usage-meter` are here and checked as the table
-under "What has been checked" says. The `foreman` plugin is being written and is not in the repository yet. No
-project has been run on the kit yet.
+**Standing:** first version, 2026-12-11. Both plugins are here and checked as the table under "What has been
+checked" says. No project has been run on the kit yet, and no cloud session has loaded it from an account. The
+repository has no licence file yet.
 
 ## What is in it
 
@@ -70,9 +70,13 @@ The roles are agent types: `foreman:builder`, `foreman:reader`, `foreman:reviewe
 
 | Check | Result |
 |---|---|
-| `claude plugin validate` on `usage-meter` and on the marketplace | passes, with warnings only (no version, by design; no author) |
+| `claude plugin validate` on `foreman`, on `usage-meter` and on the marketplace | passes, with warnings only (no version, by design; no icon; no licence file) |
 | The meter's own tests (`claude plugin test plugins/usage-meter`) | 4 pass |
 | The meter's tool has the same name when loaded from this folder | yes: a headless run listed `mcp__usage-meter__usage` with `--plugin-dir` and no such tool without it |
+| `foreman` loaded from this folder (`--plugin-dir`) | a headless run listed its eight skills and six roles, and the `land` skill's text gave the full paths of its two scripts |
+| `land.sh` | tried by its builder in a scratch repository: a landing with and without a quick check, a failing check, and each refusal. Not yet used on a real project |
+| `wait-for-run.sh` | syntax checked, and run against a stand-in for `gh` only. Not yet run against a real CI run |
+| `check_progress.py` (the template) | by its builder: status 0 on a good set of files, status 1 on each of three broken copies |
 | A cloud session loading both plugins from the account | not checked: only the owner can add a marketplace to the account |
 | A project run on the kit from an order to a merge | not done yet |
 
