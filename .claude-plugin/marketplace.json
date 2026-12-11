@@ -1,0 +1,16 @@
+{
+  "name": "foreman-kit",
+  "owner": { "name": "the owner" },
+  "plugins": [
+    {
+      "name": "foreman",
+      "source": "./plugins/foreman",
+      "description": "Foreman: a kit for running planned work through builders, in a session."
+    },
+    {
+      "name": "usage-meter",
+      "source": "./plugins/usage-meter",
+      "description": "The plan's 5-hour and weekly usage in a pane and the status line, and a tool the session reads it with."
+    }
+  ]
+}
