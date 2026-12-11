@@ -18,6 +18,25 @@ repository has no licence file yet.
 | `foreman` | Six roles (builder, reader, reviewer, skeptic, adviser, inspector) and eight skills: the shared rules with their reasons and the lessons behind them (`process`), setting a project up (`setup`), writing an order and getting it read (`order`), starting a builder (`send`), reading what comes back (`review`), merging and recording (`land`), one pass of an unattended run (`checkin`) and ending a session so that a new one can take over (`handoff`). |
 | `usage-meter` | A mod that shows the plan's 5-hour and weekly usage and gives the session a tool, `mcp__usage-meter__usage`, to read it before heavy work. |
 
+## What it assumes
+
+The process was built in one setting, and parts of it only work there. Read this before installing.
+
+| It assumes | What depends on it |
+|---|---|
+| The project is on GitHub and its tests run in GitHub Actions | `review`, `land` and `checkin` read a commit's run with `gh api`, and CI is the inspection: a local pass is not taken as proof. Not built for another host or CI. |
+| Claude Code, with sub-agents or cloud sessions | `send` starts a builder either as a sub-agent of the main session or as a separate cloud session. |
+| A subscription plan with a 5-hour and a weekly window | `usage-meter` reads those two windows. `send` and `checkin` read the meter before starting work. Without the meter the usage rules have nothing to read. |
+| The plan offers several model tiers | Five role files name a tier by its alias, from the smallest to the strongest. A project on fewer tiers copies a role into its own `.claude/agents/` under the same name and changes the line. |
+| `git`, `sh`, `gh` and `python3` on the machine | The two scripts of `land`, and the progress check that `setup` writes. |
+
+Some rules are the core of the process: an order has its checks written down before it is built, an order is read
+before it is sent, and the run on the head commit is read by the main session. Others are the owner's own choices,
+kept because each was paid for: the main branch only from a local merge, the plain writing style, the scan for
+personal details. `plugins/foreman/skills/process/reference/lessons.md` gives what went wrong behind each rule. A
+project narrows or lifts a rule in its own `docs/PIPELINE.md`, with a date and a reason. A lighter way to start, with
+fewer files and roles, is not built yet.
+
 ## Installing it once for an account
 
 Anthropic's documentation (read 2026-12-11) gives this as the way a plugin reaches a cloud session: it is added to

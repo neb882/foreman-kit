@@ -1,5 +1,5 @@
 #!/bin/sh
-# Scan the kit for what CLAUDE.md's hard rules forbid, and hold the line limits.
+# Scan the kit for what CLAUDE.md's hard rules forbid, hold the line limits, and parse each script and JSON file.
 # usage: sh tools/check.sh        from the repository's root; ends with status 1 on any fault
 # Words that must not appear but cannot be listed in a public file (the names of the owner's projects) are read
 # from tools/private-words.txt, one extended regular expression a line, if that file is there. Git ignores it.
@@ -11,7 +11,7 @@ scan() { # scan PATTERN WHAT PATH...
   out=$(grep -rnIiE --exclude-dir=.git --exclude=private-words.txt --exclude=check.sh -e "$pat" "$@" 2>/dev/null)
   [ -z "$out" ] || { echo "check: $what:"; echo "$out" | cut -c1-160; bad=1; }
 }
-all="README.md CLAUDE.md .claude-plugin plugins tools docs"
+all="README.md CLAUDE.md .claude-plugin .github plugins tools docs"
 scan 'claude-(opus|sonnet|haiku|fable|[0-9])|(opus|sonnet|fable|haiku) [0-9]' 'a model identifier' $all
 scan '/home/|/Users/|[A-Za-z]:\\Users' 'a home-folder path' $all
 scan '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(com|net|org|io|dev)' 'an email address' README.md CLAUDE.md .claude-plugin plugins/foreman docs
@@ -32,6 +32,15 @@ for f in plugins/foreman/agents/*.md; do
 done
 for f in .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json; do
   grep -q '"version"' "$f" && { echo "check: $f names a version"; bad=1; }
+done
+for f in $(find plugins tools -name '*.sh' -not -path '*/node_modules/*'); do
+  sh -n "$f" || { echo "check: $f does not parse as a shell script"; bad=1; }
+done
+for f in $(find .claude-plugin plugins -name '*.json' -not -name 'tsconfig.json' -not -path '*/node_modules/*' -not -path '*/.claude-plugin/types/*'); do
+  python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$f" 2>/dev/null || { echo "check: $f is not valid JSON"; bad=1; }
+done
+for f in $(find plugins -name '*.py' -not -path '*/node_modules/*'); do
+  python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$f" 2>/dev/null || { echo "check: $f does not parse as Python"; bad=1; }
 done
 [ "$bad" = 0 ] && echo "check: nothing found"
 exit $bad

@@ -1,0 +1,32 @@
+# The kit's own checks, on every push and pull request. The same commands are in CLAUDE.md, "Checks".
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # The names of the owner's projects cannot be listed in a public file. Where the repository has the secret
+      # FOREMAN_PRIVATE_WORDS (one extended regular expression a line), the scan looks for them too. Without it,
+      # tools/check.sh says that project names were not scanned for.
+      - name: The word scan, the line limits and the scripts' syntax
+        env:
+          PRIVATE_WORDS: ${{ secrets.FOREMAN_PRIVATE_WORDS }}
+        run: |
+          if [ -n "$PRIVATE_WORDS" ]; then printf '%s\n' "$PRIVATE_WORDS" > tools/private-words.txt; fi
+          sh tools/check.sh
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validate both plugins and the marketplace
+        run: |
+          claude --version
+          claude plugin validate plugins/foreman
+          claude plugin validate plugins/usage-meter
+          claude plugin validate .
+      - name: The meter's tests
+        run: claude plugin test plugins/usage-meter

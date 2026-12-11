@@ -16,6 +16,11 @@ claude plugin test plugins/usage-meter      # 4 tests
 sh tools/check.sh                           # the word scan and the line limits below
 ```
 
+Every push runs the same commands in the `checks` workflow (`.github/workflows/checks.yml`). After a push, read the
+run on the head commit. The workflow scans for the names of the owner's projects only where the repository has the
+secret `FOREMAN_PRIVATE_WORDS`; without it, that part of the scan runs only on a machine that has
+`tools/private-words.txt`.
+
 ## Hard rules
 
 Each rule gives its reason in brackets, so that it can be dropped once the reason no longer holds.
