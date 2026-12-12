@@ -54,5 +54,6 @@ promised without "not built yet".
 
 ## How the kit itself is worked on
 
-With its own process: an order in `docs/work-orders/`, read before it is sent, built by a builder, and every file
-read by the main session before it is committed. A report that names paths or projects is not committed.
+With its own process, as a light project: `docs/PIPELINE.md` holds its settings and its queue. An order goes in
+`docs/work-orders/`, is read before it is sent and is built by a builder, and every file is read by the main
+session before it is committed. A report that names paths or projects is not committed.

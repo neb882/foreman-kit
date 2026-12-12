@@ -128,6 +128,7 @@ the owner's choices too.
   working side by side.
 - `${CLAUDE_SKILL_DIR}/reference/sessions.md`: before messaging another session, starting a builder as its own
   cloud session, or working with a session on the owner's computer.
+- `${CLAUDE_SKILL_DIR}/reference/second-model.md`: before giving work to a model from another maker.
 - `${CLAUDE_SKILL_DIR}/reference/writing.md`: before writing an order, a report or any document.
 - `${CLAUDE_SKILL_DIR}/reference/project-file.md`: when a setting is missing from `docs/PIPELINE.md`, or when
   deciding whether a rule belongs to the kit or to the project.

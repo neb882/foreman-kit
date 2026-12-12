@@ -1,6 +1,6 @@
 # FK-03: a light start, a models setting, and the core rules told apart
 
-> **Status 2026-12-12:** written, not started.
+> **Status 2026-12-12:** built and merged at 6078a6a. Report: docs/reports/FK-03.md.
 
 **Branch:** `fk-03`, from `main`. **Worktree:** given in the brief. **For:** a builder. **Budget:** about 60
 minutes, no download.

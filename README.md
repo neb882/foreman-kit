@@ -7,9 +7,10 @@ comes back. Everything that matters is kept in files in the project, not in the 
 The owner built this process by hand in five projects and copied it from each to the next. This repository holds
 the shared part as two Claude Code plugins, so that a project keeps only what is its own.
 
-**Standing:** first version, 2026-12-11. Both plugins are here and checked as the table under "What has been
-checked" says. No project has been run on the kit yet, and no cloud session has loaded it from an account. It is
-under the MIT licence (`LICENSE`).
+**Standing:** first version, 2026-12-12. Both plugins are here and checked as the table under "What has been
+checked" says. One order has been run on the kit from start to finish: the kit's own (see "A worked example"). No
+other project has been run on it, and no cloud session has loaded it from an account. It is under the MIT licence
+(`LICENSE`).
 
 ## What is in it
 
@@ -86,8 +87,26 @@ what must be looked at before a merge, what may land while the owner is away. A 
 | The owner is away | `/foreman:checkin`, on a timer |
 | The session has grown long | `/foreman:handoff`, then a new session |
 
+For work given to a model from another maker, through request and reply files, see
+`plugins/foreman/skills/process/reference/second-model.md`. It rests on one project's experience.
+
 The roles are agent types: `foreman:builder`, `foreman:reader`, `foreman:reviewer`, `foreman:skeptic`,
 `foreman:adviser` and `foreman:inspector`.
+
+## A worked example
+
+The kit's third order was run with the kit's own process, and its files are here to read.
+
+| Step | What happened | Where |
+|---|---|---|
+| The order is written | Each check under "Done when" was tried on the code first: each failed then, as it should | `docs/work-orders/FK-03-light-start-models-core-rules.md` |
+| A reader reads it | Nine points, three of which would each have cost a round. The order was mended for each | the same file, as sent |
+| A builder builds it | One round, on a smaller model, on a branch of its own. Every check passed, and CI passed on its head | `docs/reports/FK-03.md` |
+| The main session reads the diff | Five small points, mended on the branch | the report, "The main session's look" |
+| The main session looks at what it produces | The light setup was run in a scratch repository. One trial said it had written files and had written none; the files were read on disk | the same |
+| The branch is landed | The landing script stopped twice before any merge: once in a worktree, once in a checkout with no remote-tracking branches. The second was a fault. It was fixed with a test that fails without the fix | `tools/test_land.sh`, and the last row of `lessons.md` |
+
+The kit is itself a light project: its settings and its queue are in `docs/PIPELINE.md`.
 
 ## What has been checked
 
@@ -97,8 +116,9 @@ The roles are agent types: `foreman:builder`, `foreman:reader`, `foreman:reviewe
 | The meter's own tests (`claude plugin test plugins/usage-meter`) | 4 pass |
 | The meter's tool has the same name when loaded from this folder | yes: a headless run listed `mcp__usage-meter__usage` with `--plugin-dir` and no such tool without it |
 | `foreman` loaded from this folder (`--plugin-dir`) | a headless run listed its eight skills and six roles, and the `land` skill's text gave the full paths of its two scripts |
-| `land.sh` | tried by its builder in a scratch repository: a landing with and without a quick check, a failing check, and each refusal. Not yet used on a real project |
-| `wait-for-run.sh` | waited for this repository's first CI run on 2026-12-12: it printed `checks: success` and ended with status 0. Not yet seen on a failing run |
+| `land.sh` | landed this repository's third order on 2026-12-12, after a fix. `tools/test_land.sh` tries it in CI against a scratch remote: a failing check, a dirty tree, a good landing and a run on the main branch |
+| `/foreman:setup light` | run once in a scratch repository, in a headless session given the plugin's folder to read: it wrote the settings with a queue, the order template and the `CLAUDE.md` section, and no progress file or log. `/foreman:setup full` and the move from light to full are not run yet |
+| `wait-for-run.sh` | waited for four of this repository's CI runs on 2026-12-12: each time it printed `checks: success` and ended with status 0. Not yet seen on a failing run |
 | The kit's own CI (`checks`) | passes on `main`; it runs the scan, the validator and the meter's tests on a clean runner with no login |
 | `check_progress.py` (the template) | by its builder: status 0 on a good set of files, status 1 on each of three broken copies |
 | A cloud session loading both plugins from the account | not checked: only the owner can add a marketplace to the account |
