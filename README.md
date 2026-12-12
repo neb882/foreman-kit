@@ -113,7 +113,7 @@ The kit is itself a light project: its settings and its queue are in `docs/PIPEL
 | Check | Result |
 |---|---|
 | `claude plugin validate` on `foreman`, on `usage-meter` and on the marketplace | passes, with warnings only (no version, by design; no author) |
-| The meter's own tests (`claude plugin test plugins/usage-meter`) | 4 pass |
+| The meter's own tests (`claude plugin test plugins/usage-meter`) | 5 pass. The fifth is a fault an outside review found on 2026-12-12: an empty reply from the engine was answered with the last stored reading as if it were current |
 | The meter's tool has the same name when loaded from this folder | yes: a headless run listed `mcp__usage-meter__usage` with `--plugin-dir` and no such tool without it |
 | `foreman` loaded from this folder (`--plugin-dir`) | a headless run listed its eight skills and six roles, and the `land` skill's text gave the full paths of its two scripts |
 | `land.sh` | landed this repository's third order on 2026-12-12, after a fix. `tools/test_land.sh` tries it in CI against a scratch remote: a failing check, a dirty tree, a good landing, a run on the main branch, a local main behind the remote's, a local main with a commit never pushed, a branch that moved after its review, and a landing with no reviewed commit named. It refuses the last three before any push (the first two of them are faults an outside review found on 2026-12-12) |

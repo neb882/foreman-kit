@@ -22,7 +22,9 @@ In a terminal session, one line installs it:
 claude --plugin-dir plugins/usage-meter
 ```
 
-Call the tool once to confirm it answers. It is empty until the session's first API response.
+Call the tool once to confirm it answers. It is empty until the session's first API response. When the engine
+gives it no windows, its answer starts with "No current usage reading" and then shows the last stored reading, if
+there is one, as stored. A reply with no weekly window ends with "No weekly reading in this reply."
 
 ## Checking it
 
@@ -31,7 +33,7 @@ claude plugin validate plugins/usage-meter
 claude plugin test plugins/usage-meter
 ```
 
-The test command runs 4 tests from `tests/usage.test.tsx`.
+The test command runs 5 tests from `tests/usage.test.tsx`.
 
 ## Files
 

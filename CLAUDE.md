@@ -12,7 +12,7 @@ Run all of these before a commit, and commit only if they pass:
 claude plugin validate plugins/foreman
 claude plugin validate plugins/usage-meter
 claude plugin validate .
-claude plugin test plugins/usage-meter      # 4 tests
+claude plugin test plugins/usage-meter      # 5 tests
 sh tools/check.sh                           # the word scan and the line limits below
 sh tools/test_land.sh                       # the landing script, against a scratch remote
 ```

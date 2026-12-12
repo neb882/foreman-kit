@@ -71,3 +71,25 @@ test('with no reading yet the pane says so', async ($, on) => {
   expect((await ui.find({ type: 'Text' }))?.text).toContain('No reading yet')
   await ui.unmount()
 })
+
+test('a stored reading cannot stand in for an empty reply', async ($, on) => {
+  let limits: unknown[] = LIMITS
+  engine(on, () => limits)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const usage = async () => String(((await $.tool.call({ tool: 'mcp__usage-meter__usage' } as any)) as { result?: unknown }).result)
+  expect(await usage()).toContain('Weekly: 61% used')
+  limits = []
+  const stored = await usage()
+  expect(stored).toContain('No current usage reading')
+  expect(stored).toContain('Last stored reading')
+  expect(stored).toContain('Weekly: 61% used')
+  limits = [{ kind: 'five_hour', percentUsed: 28, resetsAt: '2026-11-03T14:05:00Z' }]
+  const partial = await usage()
+  expect(partial).toContain('5-hour: 28% used')
+  expect(partial).toContain('No weekly reading')
+  limits = [{ kind: 'seven_day', percentUsed: 92, resetsAt: '2026-11-06T09:00:00Z' }, ...limits]
+  const back = await usage()
+  expect(back).toContain('Weekly: 92% used')
+  expect(back.includes('Last stored reading')).toBe(false)
+  expect(back.includes('No weekly reading')).toBe(false)
+})

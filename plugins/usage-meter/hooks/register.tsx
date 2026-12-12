@@ -50,6 +50,12 @@ function summary(r: Reading | null, now: number): string {
   return lines.join('\n')
 }
 
+/** The tool's answer when the engine gives no windows now: it says so first, then the last stored reading. */
+const stored = (last: Reading | null, now: number) =>
+  last && last.windows.length
+    ? `No current usage reading. Last stored reading:\n${summary(last, now)}`
+    : `No current usage reading. ${summary(null, now)}`
+
 const statusText = (r: Reading | null) =>
   r && r.windows.length
     ? r.windows.map(w => `${w.kind === 'five_hour' ? '5h' : w.kind === 'seven_day' ? '7d' : label(w.kind)} ${Math.round(w.percentUsed)}%`).join(' · ')
@@ -105,13 +111,14 @@ export const register: Register = on => {
 
   on('tool.call', { tool: 'mcp__usage-meter__usage' }, async $ => {
     const u = await $.session.usage() // fresh from the last API response, not only the last stored reading
-    if (u.rateLimits.length) await record($, u.rateLimits, u.cost?.usd)
     const now = await $.clock.now()
-    const r = u.rateLimits.length ? { at: now, windows: windowsOf(u.rateLimits), costUsd: u.cost?.usd } : await read($, reading)
-    return { result: summary(r, now) }
-  }).catch(async $ => ({
-    result: `usage-meter could not read the usage now. Last stored reading:\n${summary(await read($, reading), await $.clock.now())}`,
-  }))
+    // An empty reply is said to be one: a stored reading is shown as stored, never as the current one.
+    if (!u.rateLimits.length) return { result: stored(await read($, reading), now) }
+    await record($, u.rateLimits, u.cost?.usd)
+    const r = { at: now, windows: windowsOf(u.rateLimits), costUsd: u.cost?.usd }
+    const noWeek = r.windows.some(w => w.kind === 'seven_day') ? '' : '\nNo weekly reading in this reply.'
+    return { result: summary(r, now) + noWeek }
+  }).catch(async $ => ({ result: stored(await read($, reading), await $.clock.now()) }))
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text } = $.ui.resolve(e)
