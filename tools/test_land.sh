@@ -14,7 +14,7 @@ fail() { echo "test_land: $1"; bad=1; }
 realgit=$(command -v git)
 mkdir "$t/bin" && cp "$root/tools/gh_stub.sh" "$t/bin/gh" && chmod +x "$t/bin/gh"
 PATH=$t/bin:$PATH
-export PATH GH_CALLS="$t/calls" GH_RUNS="$t/runs" GH_FAIL='' FOREMAN_REPO=o/r
+export PATH GH_CALLS="$t/calls" GH_RUNS="$t/runs" GH_FAIL='' FOREMAN_REPO=o/r FOREMAN_WORKFLOW=checks
 ci() { : > "$GH_CALLS"; printf "$1" > "$GH_RUNS"; }
 ci '@\tchecks\tcompleted\tsuccess\n'
 rmain() { git ls-remote origin refs/heads/main | cut -f1; }
@@ -109,14 +109,24 @@ refused() {          # refused WHAT: the landing ends with status 2 and the remo
   [ "$(rmain)" = "$before" ] || fail "$1: the remote's main moved"
   [ "$(git rev-parse --abbrev-ref HEAD)" = work-5 ] || fail "$1: the landing did not stay on the working branch"
 }
+# With no workflow named, a passed run of some other workflow would stand in for the suite that never ran.
+noflow() {           # noflow WHAT: refused with status 2 before any push, and the missing setting is named
+  [ "$got" = 2 ] || fail "$1: status $got, not 2"
+  [ "$(rmain)" = "$before" ] || fail "$1: the remote's main moved"
+  [ -z "$(git ls-remote origin refs/heads/work-5)" ] || fail "$1: the branch was pushed"
+  echo "$out" | grep -q FOREMAN_WORKFLOW || fail "$1: the missing setting was not named"
+}
+ci '@\tlint\tcompleted\tsuccess\n'
+out=$( (unset FOREMAN_WORKFLOW; sh "$land" "$t/msg.txt" "$sha" -- true) 2>&1); got=$?; noflow "no workflow named"
+out=$(FOREMAN_WORKFLOW='' sh "$land" "$t/msg.txt" "$sha" -- true 2>&1); got=$?; noflow "an empty workflow name"
+out=$(FOREMAN_WORKFLOW='  ' sh "$land" "$t/msg.txt" "$sha" -- true 2>&1); got=$?; noflow "a workflow name of spaces"
 ci '@\tchecks\tcompleted\tfailure\n';                             refused "a failed run"
 [ -s "$GH_CALLS" ] || fail "the host was not asked about the reviewed commit"
 ci '@\tchecks\tcompleted\tcancelled\n';                           refused "a cancelled run"
-ci '@\tchecks\tcompleted\tsuccess\n@\tbrowser\tin_progress\t\n';  refused "a run still going"
+ci '@\tchecks\tin_progress\t\n';                                  refused "a run still going"
 ci '';                                                            refused "no run"
 ci "$other"'\tchecks\tcompleted\tsuccess\n';                      refused "a passed run on another commit"
-ci '@\tlint\tcompleted\tsuccess\n'
-FOREMAN_WORKFLOW=checks refused "a passed run of a workflow that is not the one named"
+ci '@\tlint\tcompleted\tsuccess\n';                               refused "a passed run of a workflow that is not the one named"
 ci '@\tchecks\tcompleted\tsuccess\n'
 GH_FAIL='HTTP 401' refused "a host that cannot be asked"
 echo "$out" | grep -q 'HTTP 401' || fail "the host's own error was not printed"
@@ -132,7 +142,7 @@ ci '@\tchecks\tcompleted\tsuccess\n'
 git checkout -q -b work-6
 echo eight > i.txt && git add i.txt && git commit -q -m eighth
 : > "$GH_CALLS"
-(unset FOREMAN_REPO; FOREMAN_CI=none sh "$land" "$t/msg.txt" "$(git rev-parse HEAD)" -- true >/dev/null 2>&1) || fail "a landing with FOREMAN_CI=none ended with an error"
+(unset FOREMAN_REPO FOREMAN_WORKFLOW; FOREMAN_CI=none sh "$land" "$t/msg.txt" "$(git rev-parse HEAD)" -- true >/dev/null 2>&1) || fail "a landing with FOREMAN_CI=none ended with an error"
 [ ! -s "$GH_CALLS" ] || fail "the host was asked although FOREMAN_CI=none"
 
 # 11. a merge that does not go leaves this checkout as it was, and the branch lands once main is merged into it

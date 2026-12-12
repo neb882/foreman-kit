@@ -37,13 +37,16 @@ runs `/foreman:review` on the branch's head first. A commit added to the branch 
 head, so the review is not recorded that way.
 
 `FOREMAN_REPO` and `FOREMAN_WORKFLOW` come from the project's settings: the repository on the host, and the "CI"
-row's workflow, the one whose conclusion counts. The script asks the host itself for the runs on the reviewed
-commit and merges only if each has ended and passed. With no workflow named, every run on the commit counts. It
-does not wait: a run still going, a failed or cancelled run, no run, or a host that cannot be asked each end the
-landing with nothing merged. `FOREMAN_CI=none` lands without asking, only where the project has no CI on the host.
+row's workflow, the one whose conclusion counts. Give the workflow's name alone, as the host shows it, and not
+the rest of the row. The script asks the host itself for that workflow's runs on the reviewed commit and merges
+only if each has ended and passed. Both are needed: with no workflow named, another workflow's passed run could
+stand in for a suite that never ran, so the script refuses before any push. It does not wait: a run still going,
+a failed or cancelled run, no run, or a host that cannot be asked each end the landing with nothing merged.
+`FOREMAN_CI=none` lands without asking, only where the project has no CI on the host. Never set it because a
+landing was refused.
 
 It refuses, with status 2 and before any push, on the main branch, on a detached head, with a dirty tree, with an
-empty message, with no repository named, when the branch is not at the reviewed commit (have the new head reviewed
+empty message, with no repository or no workflow named, when the branch is not at the reviewed commit (have the new head reviewed
 and its run read), and when the local main branch holds a commit the remote's does not (push it or move it off
 first). With a command after `--` it runs it first and stops before any push if it fails; with none it says in one
 line that no check ran. Then it pushes the branch, asks about the run, makes the merge commit in a spare worktree

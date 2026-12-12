@@ -9,7 +9,9 @@
 #                     review, not from this checkout: it is what shows that the branch has not moved since.
 #   FOREMAN_REPO      OWNER/NAME on the host. The script asks for the runs on REVIEWED_COMMIT and lands only if every
 #                     one has ended and passed (wait-for-run.sh, asked once). Needed unless FOREMAN_CI=none.
-#   FOREMAN_WORKFLOW  count only the runs of the workflow with this name (default: every run on the commit)
+#   FOREMAN_WORKFLOW  the name of the workflow whose run counts: the project's whole suite. Only its runs are
+#                     counted, so another workflow's passed run cannot stand in for it. Needed unless
+#                     FOREMAN_CI=none.
 #   FOREMAN_CI        `none` lands without asking: only for a project with no CI on the host
 #   FOREMAN_MAIN      the main branch (default main)
 # Status: 0 landed; 2 refused before anything was merged (the message says why); 1 the check, the merge or a push
@@ -35,6 +37,13 @@ if [ "$ci" != none ]; then
     *)
       echo "land: set FOREMAN_REPO=OWNER/NAME, so that the run on the reviewed commit can be asked for" >&2
       echo "land: (FOREMAN_CI=none lands without asking, for a project with no CI on the host)" >&2
+      exit 2 ;;
+  esac
+  case ${FOREMAN_WORKFLOW:-} in
+    *[![:space:]]*) ;;
+    *)
+      echo "land: set FOREMAN_WORKFLOW to the name of the workflow whose run counts (the project's CI setting)" >&2
+      echo "land: without it, another workflow's passed run could stand in for a suite that never ran" >&2
       exit 2 ;;
   esac
 fi
@@ -84,7 +93,7 @@ if [ "$ci" = none ]; then
   echo "land: the host was not asked about CI (FOREMAN_CI=none)"
 else
   echo "land: asking $repo for the run on $sha"
-  FOREMAN_WAIT_LIMIT=0 sh "$here/wait-for-run.sh" "$repo" "$sha" ${FOREMAN_WORKFLOW:+"$FOREMAN_WORKFLOW"} || {
+  FOREMAN_WAIT_LIMIT=0 sh "$here/wait-for-run.sh" "$repo" "$sha" "$FOREMAN_WORKFLOW" || {
     echo "land: no passed run on the reviewed commit, so nothing is merged. $branch is pushed at it" >&2
     exit 2
   }
