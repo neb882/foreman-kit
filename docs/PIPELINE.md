@@ -39,6 +39,10 @@ Waiting for the owner:
 
 - Adding the marketplace to the account, and a new session that shows whether both plugins load there.
 - Which project is the pilot.
+- On GitHub: deleting the merged branch `fk-03` and setting the repository's description. The owner said yes to
+  both on 2026-12-12, and the session's access refuses branch deletes and settings changes.
+- Whether the skeptic gets a third verdict, "not reproduced", that keeps a possible blocker in sight. An outside
+  review proposed it on 2026-12-12. It is a new rule, so it waits for a project to want it.
 
 ## The project's own rules
 
