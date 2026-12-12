@@ -1,8 +1,10 @@
 #!/bin/sh
 # Land the working branch on the main branch: an optional quick check, a push of the branch, a question to the host
 # about the CI run on the reviewed commit, a merge commit made here (never the host's merge button), a push of the
-# main branch, and the working branch brought level with it. The merge is made in a spare worktree: this checkout
-# stays on the working branch throughout, and a merge that does not go or a push that is refused changes nothing here.
+# main branch, and the working branch brought level with it. The reviewed commit must already hold the remote's
+# main branch, so the files that land are exactly the files that were reviewed and run. The merge is made in a
+# spare worktree: this checkout stays on the working branch throughout, and a merge commit that is not made or a
+# push that is refused changes nothing here.
 # usage: land.sh MESSAGE_FILE REVIEWED_COMMIT [-- QUICK_CHECK_COMMAND...]
 #   MESSAGE_FILE      the merge commit's message, trailer lines included, kept outside the working tree
 #   REVIEWED_COMMIT   the full id of the commit that was reviewed and whose CI run was read. Take it from the
@@ -71,6 +73,16 @@ if git rev-parse -q --verify "refs/heads/$main" >/dev/null; then
     exit 2
   }
 fi
+# The reviewed commit must hold all of the remote's main. The merge commit's files are then the reviewed commit's
+# files, the ones CI ran on. Two changes that each pass can fail together, and a merge of them is tested nowhere.
+holds_main() {
+  git merge-base --is-ancestor FETCH_HEAD "$sha" || {
+    echo "land: the remote's $main holds commits $branch does not, so the two were never tested together" >&2
+    echo "land: merge $main into $branch, have the new head reviewed and its run read, and land again" >&2
+    exit 2
+  }
+}
+holds_main
 tmp=''
 stopped() {
   if [ -n "$tmp" ]; then
@@ -88,6 +100,12 @@ else
   echo "land: no check run (none given after --)"
 fi
 at_reviewed
+[ "$(git rev-parse --abbrev-ref HEAD)" = "$branch" ] || { echo "land: the check left the checkout off $branch" >&2; exit 2; }
+[ -z "$(git status --porcelain)" ] || {
+  echo "land: the check left changes in the tree, and they are kept. Nothing is pushed" >&2
+  echo "land: remove them or put them away and land again; a new commit needs its own review and run" >&2
+  exit 2
+}
 git push -q origin "$sha:refs/heads/$branch"
 if [ "$ci" = none ]; then
   echo "land: the host was not asked about CI (FOREMAN_CI=none)"
@@ -99,6 +117,7 @@ else
   }
 fi
 git fetch -q origin "$main"
+holds_main
 base=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
 if git merge-base --is-ancestor "$sha" "$base"; then
   echo "land: the reviewed commit is already in the remote's $main" >&2
@@ -106,14 +125,18 @@ if git merge-base --is-ancestor "$sha" "$base"; then
 fi
 tmp=$(mktemp -d)
 git worktree add -q --detach "$tmp/merge" "$base"
-(cd "$tmp/merge" && git merge -q --no-ff "$sha" -F "$msg") >/dev/null 2>&1 || {
-  echo "land: the reviewed commit does not merge into $main as it is now" >&2
-  echo "land: merge $main into $branch, have the new head reviewed and its run read, and land again" >&2
+(cd "$tmp/merge" && git merge -q --no-ff "$sha" -F "$msg") >"$tmp/said" 2>&1 || {
+  cat "$tmp/said" >&2
+  echo "land: git did not make the merge commit, for the reason it gives above. Nothing is pushed to $main" >&2
   exit 1
 }
 merge=$(git -C "$tmp/merge" rev-parse HEAD)
 [ "$(git rev-parse "$merge^1")" = "$base" ] && [ "$(git rev-parse "$merge^2")" = "$sha" ] || {
   echo "land: the merge made is not the remote's $main with the reviewed commit" >&2
+  exit 1
+}
+[ "$(git rev-parse "$merge^{tree}")" = "$(git rev-parse "$sha^{tree}")" ] || {
+  echo "land: the merge's files are not the reviewed commit's files. Nothing is pushed to $main" >&2
   exit 1
 }
 if ! git push -q origin "$merge:refs/heads/$main"; then
@@ -127,7 +150,11 @@ if ! git push -q origin "$merge:refs/heads/$main"; then
   echo "land: the push of $main reported an error, and the remote's $main is at the merge all the same"
 fi
 echo "land: $main pushed at $(git rev-parse --short "$merge")"
-git merge -q --ff-only "$merge"
+git merge -q --ff-only "$merge" || {
+  echo "land: $main is pushed at $merge, and $branch here could not be brought level with it" >&2
+  echo "land: the remote's $branch is still at the reviewed commit. Bring both level by hand. Do not land again" >&2
+  exit 1
+}
 if git rev-parse -q --verify "refs/heads/$main" >/dev/null; then
   git branch -q -f "$main" "$merge" 2>/dev/null || echo "land: the local $main is checked out elsewhere and was left as it was"
 fi

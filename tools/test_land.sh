@@ -53,14 +53,23 @@ head=$(git ls-remote origin refs/heads/main | cut -f1)
 git checkout -q main 2>/dev/null
 sh "$land" "$t/msg.txt" "$(git rev-parse HEAD)" >/dev/null 2>&1; [ $? = 2 ] || fail "running on main was not refused with status 2"
 
-# 5. a local main that is behind the remote's is brought up and the landing goes through
+# 5. a branch that lacks what the remote's main holds is refused before any push: the two were never tested
+#    together. With main merged into it, it lands, while the local main is still behind the remote's
 g clone -q "$t/remote.git" "$t/other" 2>/dev/null
 (cd "$t/other" && echo o > o.txt && git add o.txt && git commit -q -m other && git push -q origin main 2>/dev/null)
 git checkout -q -b work-2
 echo three > d.txt && git add d.txt && git commit -q -m third
+before=$(git ls-remote origin refs/heads/main | cut -f1)
+out=$(sh "$land" "$t/msg.txt" "$(git rev-parse HEAD)" -- true 2>&1); [ $? = 2 ] || fail "a branch without the remote's main was not refused with status 2"
+echo "$out" | grep -q 'merge main into work-2' || fail "a branch without the remote's main was not told to merge main into it"
+[ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$before" ] || fail "the remote's main moved although the branch lacked it"
+[ -z "$(git ls-remote origin refs/heads/work-2)" ] || fail "a branch without the remote's main was pushed"
+git fetch -q origin main && git merge -q -m "main into work-2" FETCH_HEAD >/dev/null 2>&1
+pre=$(git rev-parse HEAD)
 sh "$land" "$t/msg.txt" "$(git rev-parse HEAD)" -- true >/dev/null 2>&1 || fail "a landing with the local main behind the remote's ended with an error"
 head=$(git ls-remote origin refs/heads/main | cut -f1)
 { git cat-file -e "$head:o.txt" && git cat-file -e "$head:d.txt"; } 2>/dev/null || fail "the remote's main lacks the other clone's file or the branch's"
+[ "$(git rev-parse "$head^{tree}")" = "$(git rev-parse "$pre^{tree}")" ] || fail "what landed on main is not the tree that was reviewed"
 
 # 6. a commit on the local main that was never pushed is not carried to the remote: refused before any push
 before=$(git ls-remote origin refs/heads/main | cut -f1)
@@ -145,12 +154,14 @@ echo eight > i.txt && git add i.txt && git commit -q -m eighth
 (unset FOREMAN_REPO FOREMAN_WORKFLOW; FOREMAN_CI=none sh "$land" "$t/msg.txt" "$(git rev-parse HEAD)" -- true >/dev/null 2>&1) || fail "a landing with FOREMAN_CI=none ended with an error"
 [ ! -s "$GH_CALLS" ] || fail "the host was asked although FOREMAN_CI=none"
 
-# 11. a merge that does not go leaves this checkout as it was, and the branch lands once main is merged into it
+# 11. a branch that would not merge into main as it is now is refused before any push, with the checkout as
+#     it was, and lands once main is merged into it
 (cd "$t/other" && git pull -q origin main 2>/dev/null && echo theirs > a.txt && git commit -q -am theirs && git push -q origin main 2>/dev/null)
 git checkout -q -b work-7
 echo ours > a.txt && git commit -q -am ours
 before=$(rmain); lmain=$(git rev-parse main); sha=$(git rev-parse HEAD)
-sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1; [ $? = 1 ] || fail "a merge that does not go did not end with status 1"
+sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1; [ $? = 2 ] || fail "a merge that does not go was not refused with status 2"
+[ -z "$(git ls-remote origin refs/heads/work-7)" ] || fail "a branch that does not merge was pushed"
 [ "$(rmain)" = "$before" ] || fail "the remote's main moved although the merge did not go"
 [ "$(git rev-parse --abbrev-ref HEAD)" = work-7 ] || fail "a merge that does not go left the checkout off the working branch"
 [ "$(git rev-parse HEAD)" = "$sha" ] && [ -z "$(git status --porcelain)" ] || fail "a merge that does not go changed the working branch or its tree"
@@ -186,5 +197,30 @@ echo "$out" | grep -q 'reported an error' || fail "a push that went but reported
 [ "$(git rev-parse "$(rmain)^2" 2>/dev/null)" = "$sha" ] || fail "the remote's main is not the merge after a push that reported an error"
 [ "$(git ls-remote origin refs/heads/work-9 | cut -f1)" = "$(rmain)" ] || fail "the branch was not brought level after a push that reported an error"
 
-[ "$bad" = 0 ] && echo "test_land: 13 cases passed"
+# 14. a check that leaves changes in the tree stops the landing before any push, and the changes are kept
+git checkout -q -b work-10
+echo eleven > l.txt && git add l.txt && git commit -q -m eleventh
+before=$(rmain); sha=$(git rev-parse HEAD)
+sh "$land" "$t/msg.txt" "$sha" -- sh -c 'echo made > made.txt' >/dev/null 2>&1; [ $? = 2 ] || fail "a check that left a new file was not refused with status 2"
+[ -f made.txt ] || fail "the file the check left was removed"
+rm -f made.txt
+sh "$land" "$t/msg.txt" "$sha" -- sh -c 'echo edited >> l.txt' >/dev/null 2>&1; [ $? = 2 ] || fail "a check that edited a file was not refused with status 2"
+grep -q edited l.txt || fail "the edit the check left was undone"
+git checkout -q -- l.txt
+[ "$(rmain)" = "$before" ] || fail "the remote's main moved although the check left changes"
+[ -z "$(git ls-remote origin refs/heads/work-10)" ] || fail "the branch was pushed although the check left changes"
+
+# 15. a merge commit that git will not make is said in git's own words, not called a conflict, and nothing moves
+printf '#!/bin/sh\necho HOOK_SAYS_NO >&2\nexit 1\n' > .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
+out=$(sh "$land" "$t/msg.txt" "$sha" -- true 2>&1); [ $? = 1 ] || fail "a merge commit that a hook refused did not end with status 1"
+rm -f .git/hooks/commit-msg
+echo "$out" | grep -q HOOK_SAYS_NO || fail "git's own reason for the failed merge commit was not printed"
+echo "$out" | grep -q 'merge main into' && fail "a merge commit that a hook refused was called a conflict"
+[ "$(rmain)" = "$before" ] || fail "the remote's main moved although the merge commit was not made"
+[ "$(git rev-parse HEAD)" = "$sha" ] && [ "$(git rev-parse --abbrev-ref HEAD)" = work-10 ] || fail "a merge commit that was not made moved the working branch"
+[ "$(git worktree list | wc -l | tr -d ' ')" = 1 ] || fail "a merge commit that was not made left its spare worktree"
+sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1 || fail "the try after the hook was removed did not land"
+[ "$(git rev-parse "$(rmain)^{tree}")" = "$(git rev-parse "$sha^{tree}")" ] || fail "what landed on main is not the tree that was reviewed"
+
+[ "$bad" = 0 ] && echo "test_land: 15 cases passed"
 exit $bad

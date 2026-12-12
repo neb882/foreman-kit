@@ -1,6 +1,6 @@
 ---
 name: order
-description: Write a work order and get it read before a builder gets it. Use when the main session has decided on a job for a builder, a worker or an inspector: it covers copying the template, what each part must hold, trying the checks, the read by foreman:reader, and adding the order to in_flight.
+description: "Write a work order and get it read before a builder gets it. Use when the main session has decided on a job for a builder, a worker or an inspector: it covers copying the template, what each part must hold, trying the checks, the read by foreman:reader, and adding the order to in_flight."
 argument-hint: "[order id and a few words on the job]"
 ---
 

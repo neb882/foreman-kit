@@ -22,7 +22,11 @@ case $sha in *[!0-9a-f]*) echo "wait-for-run: give the full commit id from git r
 [ ${#sha} -eq 40 ] || { echo "wait-for-run: give the full commit id from git rev-parse" >&2; exit 2; }
 step=${FOREMAN_WAIT_SECONDS:-60}
 left=${FOREMAN_WAIT_LIMIT:-3000}
-case "x$step$left" in x | *[!0-9x]*) echo "wait-for-run: FOREMAN_WAIT_SECONDS and FOREMAN_WAIT_LIMIT are whole seconds" >&2; exit 2 ;; esac
+for n in "$step" "$left"; do
+  case $n in
+    '' | *[!0-9]*) echo "wait-for-run: FOREMAN_WAIT_SECONDS and FOREMAN_WAIT_LIMIT are whole seconds" >&2; exit 2 ;;
+  esac
+done
 [ "$step" -ge 1 ] || step=1
 tab=$(printf '\t')
 said=$(mktemp)

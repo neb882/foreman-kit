@@ -140,7 +140,7 @@ export const register: Register = on => {
           const color = w.percentUsed >= 90 ? 'error' : w.percentUsed >= 75 ? 'warning' : 'success'
           return (
             <Box flexDirection="column" marginBottom={1}>
-              <Text weight="bold">
+              <Text bold>
                 {label(w.kind)} <Text color={color}>{w.percentUsed}%</Text>
               </Text>
               <Text>

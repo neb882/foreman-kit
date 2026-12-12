@@ -45,18 +45,28 @@ a failed or cancelled run, no run, or a host that cannot be asked each end the l
 `FOREMAN_CI=none` lands without asking, only where the project has no CI on the host. Never set it because a
 landing was refused.
 
-It refuses, with status 2 and before any push, on the main branch, on a detached head, with a dirty tree, with an
-empty message, with no repository or no workflow named, when the branch is not at the reviewed commit (have the new head reviewed
-and its run read), and when the local main branch holds a commit the remote's does not (push it or move it off
-first). With a command after `--` it runs it first and stops before any push if it fails; with none it says in one
-line that no check ran. Then it pushes the branch, asks about the run, makes the merge commit in a spare worktree
-on the remote's main branch as fetched, pushes it, and brings the working branch and the local main level with it.
+Only one workflow can be named. Where a project's suite is spread over several, name the one that stands for
+the whole run: another workflow's failure does not stop a landing, and a cancelled run of the named workflow
+beside a passed one does.
 
-The checkout stays on the working branch throughout. A merge that does not go, or a push of the main branch that
-the remote refuses, ends with status 1 and changes nothing in the checkout: land again once the cause is dealt
-with. If a push reports an error, the script asks the remote where its main branch is before it says which
-happened. If it stops, it says which branch it stopped on and that the main branch is not pushed unless a line
-above says so.
+The reviewed commit must already hold everything on the remote's main branch. What lands is then exactly the
+files that were reviewed and that CI ran on. Two changes that each pass can fail together, and a merge of them is
+tested nowhere. Where the main branch has moved on, the script refuses: merge the main branch into the working
+branch, have the new head reviewed and its run read, and land again.
+
+It refuses, with status 2 and before any push, on the main branch, on a detached head, with a dirty tree, with an
+empty message, with no repository or no workflow named, when the branch is not at the reviewed commit, when it
+does not hold the remote's main branch, and when the local main branch holds a commit the remote's does not (push
+it or move it off first). With a command after `--` it runs it first. It stops before any push if the command
+fails or leaves changes in the tree, and it keeps those changes. With none it says in one line that no check ran.
+Then it pushes the branch, asks about the run, makes the merge commit in a spare worktree on the remote's main
+branch as fetched, pushes it, and brings the working branch and the local main level with it.
+
+The checkout stays on the working branch throughout. A merge commit that git will not make (a hook, a signing
+fault) or a push of the main branch that the remote refuses ends with status 1 and changes nothing in the
+checkout; git's own words are printed. If a push reports an error, the script asks the remote where its main
+branch is before it says which happened. If it stops, it says which branch it stopped on and that the main branch
+is not pushed unless a line above says so.
 
 To merge a builder's branch into the main session's working branch first, use `git merge --no-ff <branch>` with
 the same kind of message, and land the working branch afterwards.
@@ -85,8 +95,9 @@ the same kind of message, and land the working branch afterwards.
    builder's return form into the order under `## Report`: see "A light start" in the process skill's
    `reference/project-file.md`.
 
-   Push the merge and the records together where a push of documents alone starts no CI run, so that the head
-   has a run to read.
+   The records are a commit of their own, pushed after the merge: the script has already pushed the main branch.
+   The run that was read is the merge commit's. Where a push of documents alone starts no CI run, say in the
+   records which commit the run was on.
 4. **Remove the worktree** (`git worktree remove <path>`) and the order's scratch folders. [The disk filled twice
    in an earlier project.] Remote branches are deleted by the owner.
 5. The working branch is level with the main branch (the script does this). Bring it level by a merge, never a

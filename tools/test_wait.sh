@@ -72,5 +72,11 @@ runs '@\tchecks\tin_progress\t\n'
 FOREMAN_WAIT_LIMIT=0 try 4 "a run still going, asked once"
 [ "$(wc -l < "$GH_CALLS" | tr -d ' ')" = 1 ] || fail "with the limit at 0 a run still going was asked about again"
 
-[ "$bad" = 0 ] && echo "test_wait: 7 cases passed"
+# 8. a setting that is not a whole number is a wrong call, and the host is not asked
+: > "$GH_CALLS"
+FOREMAN_WAIT_SECONDS=1x2 FOREMAN_WAIT_LIMIT=0 try 2 "a wait between asks that is not a number"
+FOREMAN_WAIT_SECONDS=1 FOREMAN_WAIT_LIMIT=1x2 try 2 "a limit that is not a number"
+[ ! -s "$GH_CALLS" ] || fail "the host was asked although a setting was not a number"
+
+[ "$bad" = 0 ] && echo "test_wait: 8 cases passed"
 exit $bad

@@ -1,6 +1,6 @@
 ---
 name: adviser
-description: Gives the main session a considered recommendation on one hard question it cannot settle with checks, such as a design that changes how results are computed, a root cause not found after a round, or a choice between conflicting evidence. Reads, measures and thinks; edits nothing. Use sparingly, one question at a time: it runs on the most expensive model.
+description: "Gives the main session a considered recommendation on one hard question it cannot settle with checks, such as a design that changes how results are computed, a root cause not found after a round, or a choice between conflicting evidence. Reads, measures and thinks; edits nothing. Use sparingly, one question at a time: it runs on the most expensive model."
 model: fable
 effort: high
 maxTurns: 80

@@ -69,6 +69,18 @@ Waiting for the owner:
 - Whether the reading roles lose their command tool. The same readings noted that the reader, the adviser, the
   inspector and the skeptic can run commands. The README now says so. Taking the tool away is untried: the
   reader and the inspector run a project's own commands.
+- Whether CI holds the tool to one release. The kit's CI installs the newest release each run. Outside reviews on
+  2026-12-12 found that an older release refused one property in the meter's pane and two role descriptions on
+  files with Windows line endings; all three are changed. They advise a fixed release in the required run and
+  a second run on the newest.
+- Findings of the same reviews that are left for later, each confirmed by a reviewer and none yet by the main
+  session: the progress checker (`check_progress.py`) stops at order 100, ends in a traceback on a field of the
+  wrong kind, and lets two orders share a number; the meter drops the weekly window from its pane after a reply
+  with only the 5-hour one, and does not start its pane if the first usage read fails. The checker goes with the
+  trial of the full setup.
+- Whether a landing may name several workflows, and whether a cancelled run beside a passed one of the same
+  workflow should stop it. Today one workflow is named and the mixed case is refused. Both wait for a project
+  that needs them.
 
 ## The project's own rules
 
