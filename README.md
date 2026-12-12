@@ -31,6 +31,17 @@ The process was built in one setting, and parts of it only work there. Read this
 | The plan offers several model tiers | Five role files name a tier by its alias, from the smallest to the strongest. A project on fewer tiers copies a role into its own `.claude/agents/` under the same name and changes the line. |
 | `git`, `sh`, `gh` and `python3` on the machine | The two scripts of `land`, and the progress check that `setup` writes. |
 
+Two more things to know before installing:
+
+- **Each push here is a new version.** Neither manifest carries a version, so an account that syncs the marketplace
+  gets every push at its next session, the meter's code included. Someone who does not know the owner can hold to a
+  commit they have read: clone the repository, check that commit out and load both plugins with `--plugin-dir`, or
+  fork it and add the fork. Loading with `--plugin-dir` was tried here in a terminal session only.
+- **The roles that only read are held by their instructions, not by their tools.** The reader, the adviser and the
+  inspector may run commands. The skeptic is refused the editing tools and may run commands. The reviewer has
+  every tool, because it breaks the code in its own worktree to see which tests notice. Each role's file tells it
+  what it must not change. No test holds a role to that.
+
 Some rules are the core of the process: an order has its checks written down before it is built, an order is read
 before it is sent, and the run on the head commit is read by the main session. Others are the owner's own choices,
 kept because each was paid for: the main branch only from a local merge, the plain writing style, the scan for
@@ -116,10 +127,10 @@ The kit is itself a light project: its settings and its queue are in `docs/PIPEL
 | The meter's own tests (`claude plugin test plugins/usage-meter`) | 5 pass. The fifth is a fault an outside review found on 2026-12-12: an empty reply from the engine was answered with the last stored reading as if it were current |
 | The meter's tool has the same name when loaded from this folder | yes: a headless run listed `mcp__usage-meter__usage` with `--plugin-dir` and no such tool without it |
 | `foreman` loaded from this folder (`--plugin-dir`) | a headless run listed its eight skills and six roles, and the `land` skill's text gave the full paths of its two scripts |
-| `land.sh` | landed this repository's third order on 2026-12-12, after a fix. `tools/test_land.sh` tries it in CI against a scratch remote: a failing check, a dirty tree, a good landing, a run on the main branch, a local main behind the remote's, a local main with a commit never pushed, a branch that moved after its review, and a landing with no reviewed commit named. It refuses the last three before any push (the first two of them are faults an outside review found on 2026-12-12) |
+| `land.sh` | landed this repository's third order on 2026-12-12, after a fix, and has landed nothing since it was changed to ask the host about CI and to merge in a spare worktree. `tools/test_land.sh` tries it in CI against a scratch remote and a stand-in for the host, in 13 cases. It refuses before any push: a failing check, a dirty tree, the main branch, a local main with a commit never pushed, a branch that moved after its review, no reviewed commit, no repository named. It merges nothing when the reviewed commit's run failed, was cancelled, is still going, is missing, is another commit's or another workflow's, or the host cannot be asked. A merge that does not go and a refused push of main leave the checkout as it was, and the next try lands. Outside reviews found the faults behind most of these cases on 2026-12-12 |
 | Installing from the public repository in a terminal | on 2026-12-12, from an empty home folder with no login: the three commands under "Installing it once for an account" each succeeded |
 | `/foreman:setup light` | run twice in a scratch repository, in headless sessions: once with the plugin loaded from this folder, once with it installed from the public repository and given no other folder to read. Each wrote the settings with a queue, the order template and the `CLAUDE.md` section, and no progress file or log. The second made up an order prefix and said so. `/foreman:setup full` and the move from light to full are not run yet |
-| `wait-for-run.sh` | waited for four of this repository's CI runs on 2026-12-12: each time it printed `checks: success` and ended with status 0. Not yet seen on a failing run |
+| `wait-for-run.sh` | waited for this repository's CI runs on 2026-12-12, each of which passed. `tools/test_wait.sh` tries it in CI against a stand-in for the host, in 7 cases: passed runs give status 0, a failed or cancelled run 1, a host that cannot be asked 3 with the host's own error, and a run still going at the limit 4. Not yet seen on a real failing run |
 | The kit's own CI (`checks`) | passes on `main`; it runs the scan, the validator and the meter's tests on a clean runner with no login |
 | `check_progress.py` (the template) | by its builder: status 0 on a good set of files, status 1 on each of three broken copies |
 | A cloud session loading both plugins from the account | not checked: only the owner can add a marketplace to the account |

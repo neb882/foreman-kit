@@ -25,7 +25,8 @@ merge button. [The host signs a merge it makes with the account's email.]
 Run the shipped script from the working branch:
 
 ```sh
-FOREMAN_MAIN=<main> sh ${CLAUDE_SKILL_DIR}/scripts/land.sh <message-file> <reviewed commit> -- <quick check command>
+FOREMAN_REPO=<owner/name> FOREMAN_WORKFLOW=<CI workflow> FOREMAN_MAIN=<main> \
+  sh ${CLAUDE_SKILL_DIR}/scripts/land.sh <message-file> <reviewed commit> -- <quick check command>
 ```
 
 `<reviewed commit>` is the full id of the head whose run was read in step 1, as the review recorded it. Never take
@@ -35,16 +36,24 @@ A session that did not do the review itself, such as a new session after a hando
 runs `/foreman:review` on the branch's head first. A commit added to the branch to record the review moves the
 head, so the review is not recorded that way.
 
-Run it from the checkout that may switch to the main branch. Where the main branch is checked out in another
-worktree, the script stops at its checkout: land from that checkout, with the working branch's worktree removed.
+`FOREMAN_REPO` and `FOREMAN_WORKFLOW` come from the project's settings: the repository on the host, and the "CI"
+row's workflow, the one whose conclusion counts. The script asks the host itself for the runs on the reviewed
+commit and merges only if each has ended and passed. With no workflow named, every run on the commit counts. It
+does not wait: a run still going, a failed or cancelled run, no run, or a host that cannot be asked each end the
+landing with nothing merged. `FOREMAN_CI=none` lands without asking, only where the project has no CI on the host.
 
-It refuses to run on the main branch, on a detached head, with a dirty tree or with an empty message, when the
-branch is not at the reviewed commit (have the new head reviewed and its run read), and when the local main branch
-holds a commit the remote's does not (push it or move it off first). It refuses before any push. With a
-command after `--` it runs it first and stops before any push if it fails; with none it says in one line that no
-check ran. Then it pushes the branch, makes the merge commit on an up-to-date main branch, pushes the main branch,
-and brings the working branch level with it. If it stops, it says which branch it stopped on and that the main
-branch is not pushed unless a line above says so.
+It refuses, with status 2 and before any push, on the main branch, on a detached head, with a dirty tree, with an
+empty message, with no repository named, when the branch is not at the reviewed commit (have the new head reviewed
+and its run read), and when the local main branch holds a commit the remote's does not (push it or move it off
+first). With a command after `--` it runs it first and stops before any push if it fails; with none it says in one
+line that no check ran. Then it pushes the branch, asks about the run, makes the merge commit in a spare worktree
+on the remote's main branch as fetched, pushes it, and brings the working branch and the local main level with it.
+
+The checkout stays on the working branch throughout. A merge that does not go, or a push of the main branch that
+the remote refuses, ends with status 1 and changes nothing in the checkout: land again once the cause is dealt
+with. If a push reports an error, the script asks the remote where its main branch is before it says which
+happened. If it stops, it says which branch it stopped on and that the main branch is not pushed unless a line
+above says so.
 
 To merge a builder's branch into the main session's working branch first, use `git merge --no-ff <branch>` with
 the same kind of message, and land the working branch afterwards.
@@ -59,7 +68,8 @@ the same kind of message, and land the working branch afterwards.
    ```
 
    It asks once a minute, prints each run's name and conclusion when all have ended, and gives up after 50
-   minutes. It only reads.
+   minutes. It only reads. Its status says how they ended: 0 all passed, 1 one did not, 3 the host could not be
+   asked, 4 still going at the limit. This is a second run, on another commit than the one reviewed.
 2. **Open the published result** where the project's "After a push to main" setting names one, and check that it
    serves the new version.
 3. **Record it**, and push the records:

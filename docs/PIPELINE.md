@@ -63,6 +63,12 @@ Waiting for the owner:
   to another published workflow and to the kit in a light project, nine attempts in all, graded by checks kept
   outside the working copies. The same review proposed it. It costs nine full attempts of usage, and the watched
   pilot comes first.
+- Whether the kit gets numbered releases. Two outside readings on 2026-12-12 advised a reviewed release and
+  updates by hand for early users. The kit's rule is no version in a manifest, so that a push reaches a syncing
+  account at its next session. The README now says how to hold to a commit that has been read.
+- Whether the reading roles lose their command tool. The same readings noted that the reader, the adviser, the
+  inspector and the skeptic can run commands. The README now says so. Taking the tool away is untried: the
+  reader and the inspector run a project's own commands.
 
 ## The project's own rules
 

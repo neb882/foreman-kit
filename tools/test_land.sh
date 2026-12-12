@@ -4,10 +4,20 @@
 # The clone it makes keeps no remote-tracking branches, as some cloud checkouts do: a script that merges
 # `origin/<main>` stops there.
 set -u
-land=$(cd "$(dirname "$0")/.." && pwd)/plugins/foreman/skills/land/scripts/land.sh
+root=$(cd "$(dirname "$0")/.." && pwd)
+land=$root/plugins/foreman/skills/land/scripts/land.sh
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 bad=0
 fail() { echo "test_land: $1"; bad=1; }
+# The host's answer about CI comes from a stand-in for `gh` (tools/gh_stub.sh): a passed run on any commit asked
+# about, until a case says otherwise.
+realgit=$(command -v git)
+mkdir "$t/bin" && cp "$root/tools/gh_stub.sh" "$t/bin/gh" && chmod +x "$t/bin/gh"
+PATH=$t/bin:$PATH
+export PATH GH_CALLS="$t/calls" GH_RUNS="$t/runs" GH_FAIL='' FOREMAN_REPO=o/r
+ci() { : > "$GH_CALLS"; printf "$1" > "$GH_RUNS"; }
+ci '@\tchecks\tcompleted\tsuccess\n'
+rmain() { git ls-remote origin refs/heads/main | cut -f1; }
 g() { git -c user.name=test -c user.email=test@example.invalid -c init.defaultBranch=main "$@"; }
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
@@ -89,5 +99,82 @@ sh "$land" "$t/msg.txt" "$(git rev-parse --short HEAD)" -- true >/dev/null 2>&1;
 [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$before" ] || fail "the remote's main moved with no reviewed commit given"
 [ -z "$(git ls-remote origin refs/heads/work-5)" ] || fail "the branch was pushed with no reviewed commit given"
 
-[ "$bad" = 0 ] && echo "test_land: 8 cases passed"
+# 9. the host is asked about the reviewed commit, and nothing is merged unless its run has ended and passed
+other=fedcba9876543210fedcba9876543210fedcba98
+before=$(rmain)
+sha=$(git rev-parse HEAD)
+refused() {          # refused WHAT: the landing ends with status 2 and the remote's main has not moved
+  out=$(sh "$land" "$t/msg.txt" "$sha" -- true 2>&1); got=$?
+  [ "$got" = 2 ] || fail "$1: status $got, not 2"
+  [ "$(rmain)" = "$before" ] || fail "$1: the remote's main moved"
+  [ "$(git rev-parse --abbrev-ref HEAD)" = work-5 ] || fail "$1: the landing did not stay on the working branch"
+}
+ci '@\tchecks\tcompleted\tfailure\n';                             refused "a failed run"
+[ -s "$GH_CALLS" ] || fail "the host was not asked about the reviewed commit"
+ci '@\tchecks\tcompleted\tcancelled\n';                           refused "a cancelled run"
+ci '@\tchecks\tcompleted\tsuccess\n@\tbrowser\tin_progress\t\n';  refused "a run still going"
+ci '';                                                            refused "no run"
+ci "$other"'\tchecks\tcompleted\tsuccess\n';                      refused "a passed run on another commit"
+ci '@\tlint\tcompleted\tsuccess\n'
+FOREMAN_WORKFLOW=checks refused "a passed run of a workflow that is not the one named"
+ci '@\tchecks\tcompleted\tsuccess\n'
+GH_FAIL='HTTP 401' refused "a host that cannot be asked"
+echo "$out" | grep -q 'HTTP 401' || fail "the host's own error was not printed"
+(unset FOREMAN_REPO; sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1); [ $? = 2 ] || fail "a landing with no repository named was not refused with status 2"
+[ "$(rmain)" = "$before" ] || fail "the remote's main moved with no repository named"
+ci '@\tlint\tcompleted\tfailure\n@\tchecks\tcompleted\tsuccess\n'
+FOREMAN_WORKFLOW=checks sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1 || fail "a passed run of the workflow named did not land"
+[ "$(git rev-parse "$(rmain)^2" 2>/dev/null)" = "$sha" ] || fail "the merge's second parent is not the commit whose run passed"
+[ "$(git rev-parse main)" = "$(rmain)" ] || fail "the local main was not brought level with the remote's"
+ci '@\tchecks\tcompleted\tsuccess\n'
+
+# 10. FOREMAN_CI=none lands without asking the host
+git checkout -q -b work-6
+echo eight > i.txt && git add i.txt && git commit -q -m eighth
+: > "$GH_CALLS"
+(unset FOREMAN_REPO; FOREMAN_CI=none sh "$land" "$t/msg.txt" "$(git rev-parse HEAD)" -- true >/dev/null 2>&1) || fail "a landing with FOREMAN_CI=none ended with an error"
+[ ! -s "$GH_CALLS" ] || fail "the host was asked although FOREMAN_CI=none"
+
+# 11. a merge that does not go leaves this checkout as it was, and the branch lands once main is merged into it
+(cd "$t/other" && git pull -q origin main 2>/dev/null && echo theirs > a.txt && git commit -q -am theirs && git push -q origin main 2>/dev/null)
+git checkout -q -b work-7
+echo ours > a.txt && git commit -q -am ours
+before=$(rmain); lmain=$(git rev-parse main); sha=$(git rev-parse HEAD)
+sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1; [ $? = 1 ] || fail "a merge that does not go did not end with status 1"
+[ "$(rmain)" = "$before" ] || fail "the remote's main moved although the merge did not go"
+[ "$(git rev-parse --abbrev-ref HEAD)" = work-7 ] || fail "a merge that does not go left the checkout off the working branch"
+[ "$(git rev-parse HEAD)" = "$sha" ] && [ -z "$(git status --porcelain)" ] || fail "a merge that does not go changed the working branch or its tree"
+git rev-parse -q --verify MERGE_HEAD >/dev/null && fail "a merge that does not go left a half-made merge"
+[ "$(git rev-parse main)" = "$lmain" ] || fail "a merge that does not go moved the local main"
+[ "$(git worktree list | wc -l | tr -d ' ')" = 1 ] || fail "a merge that does not go left its spare worktree"
+git fetch -q origin main && git merge -q -X ours -m "main into work-7" FETCH_HEAD >/dev/null 2>&1
+sh "$land" "$t/msg.txt" "$(git rev-parse HEAD)" -- true >/dev/null 2>&1 || fail "the branch did not land after main was merged into it"
+
+# 12. a push of main that the remote refuses leaves this checkout as it was, and the next try lands
+git checkout -q -b work-8
+echo nine > j.txt && git add j.txt && git commit -q -m ninth
+before=$(rmain); lmain=$(git rev-parse main); sha=$(git rev-parse HEAD)
+printf '#!/bin/sh\n[ "$1" != refs/heads/main ]\n' > "$t/remote.git/hooks/update" && chmod +x "$t/remote.git/hooks/update"
+sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1; [ $? = 1 ] || fail "a refused push of main did not end with status 1"
+rm "$t/remote.git/hooks/update"
+[ "$(rmain)" = "$before" ] || fail "the remote's main moved although its push was refused"
+[ "$(git rev-parse --abbrev-ref HEAD)" = work-8 ] && [ "$(git rev-parse HEAD)" = "$sha" ] || fail "a refused push of main moved the working branch"
+[ "$(git rev-parse main)" = "$lmain" ] || fail "a refused push of main left a merge on the local main"
+[ "$(git worktree list | wc -l | tr -d ' ')" = 1 ] || fail "a refused push of main left its spare worktree"
+out=$(sh "$land" "$t/msg.txt" "$sha" -- true 2>&1) || fail "the try after a refused push of main did not land: $(echo "$out" | tail -2 | tr '\n' ' ')"
+[ "$(git rev-parse "$(rmain)^2" 2>/dev/null)" = "$sha" ] || fail "the try after a refused push of main did not put the branch on main"
+
+# 13. a push of main that reports an error after the remote took it is found out, and the landing is finished
+git checkout -q -b work-9
+echo ten > k.txt && git add k.txt && git commit -q -m tenth
+sha=$(git rev-parse HEAD)
+printf '#!/bin/sh\ncase "$1 $*" in "push "*:refs/heads/main) "%s" "$@"; exit 1 ;; esac\nexec "%s" "$@"\n' "$realgit" "$realgit" > "$t/bin/git"
+chmod +x "$t/bin/git"
+out=$(sh "$land" "$t/msg.txt" "$sha" -- true 2>&1) || fail "a push that went but reported an error ended the landing with an error"
+rm "$t/bin/git"
+echo "$out" | grep -q 'reported an error' || fail "a push that went but reported an error was not said"
+[ "$(git rev-parse "$(rmain)^2" 2>/dev/null)" = "$sha" ] || fail "the remote's main is not the merge after a push that reported an error"
+[ "$(git ls-remote origin refs/heads/work-9 | cut -f1)" = "$(rmain)" ] || fail "the branch was not brought level after a push that reported an error"
+
+[ "$bad" = 0 ] && echo "test_land: 13 cases passed"
 exit $bad
