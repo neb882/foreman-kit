@@ -39,4 +39,4 @@ question instead of improvising. The decisions this order leaves to the main ses
 ## Report
 
 `docs/reports/XX-NN.md`, on the order's branch, in the shape of the report template. Verified and not verified
-are kept apart.
+are kept apart. In a light project the report is the builder's return form and no file.

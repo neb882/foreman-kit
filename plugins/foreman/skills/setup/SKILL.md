@@ -1,6 +1,7 @@
 ---
 name: setup
-description: Set a project up for the foreman process, or list what would change in a project that already has a hand-written process. Writes only what is missing - docs/PIPELINE.md with its "Project settings" table, docs/PROGRESS.json, docs/LOG.md, the work-order template, a progress check and a "How work is run" section for CLAUDE.md. Use once per project, or when a skill finds the settings table missing.
+description: Set a project up for the foreman process, light or full, or list what would change in a project that already has a hand-written process. Writes only what is missing - a light start is docs/PIPELINE.md with its "Project settings" table and "Queue", the work-order template and a "How work is run" section for CLAUDE.md; a full start adds docs/PROGRESS.json, docs/LOG.md and a progress check. Use once per project, when a skill finds the settings table missing, or to move a light project to the full start.
+argument-hint: "[light | full]"
 ---
 
 # Setting a project up
@@ -17,9 +18,17 @@ overwrites a file that exists.
   `Makefile`, the commands section of `CLAUDE.md`).
 - `git branch -a` for the main branch, and `git log -5` for the commit trailer in use.
 
-## 2. A project that already has its own process
+## 2. A light project that asks for `full`
 
-If the project has its own `docs/PIPELINE.md` or role files, change nothing yet. List for the main session's user:
+A `docs/PIPELINE.md` whose settings table has "Start" set to `light` is the kit's own. Write each missing file of
+step 4 below (`docs/PROGRESS.json`, `docs/LOG.md`, `docs/reports/`, `tools/check_progress.py`), move the "Queue"
+section's rows into `docs/PROGRESS.json` (`in_flight`, `next` and what waits for the owner), delete the "Queue"
+section and set "Start" to `full`. In this part, and only here, the skill edits a file that exists: the "Start" row
+and the "Queue" section of `docs/PIPELINE.md`.
+
+## 3. A project that already has its own process
+
+If the project has its own hand-written `docs/PIPELINE.md` or role files, change nothing yet. List for the main session's user:
 
 - **Sections the kit now covers** and that could be cut: for each section of `docs/PIPELINE.md` and `CLAUDE.md`,
   the kit file that holds the same rule (the process skill, a reference file, a role or a skill), and any
@@ -32,14 +41,17 @@ If the project has its own `docs/PIPELINE.md` or role files, change nothing yet.
 
 Make the changes only when the user says which.
 
-## 3. A project without one
+## 4. A project without one
 
-Write each missing file, in this order:
+For `light`, write `docs/PIPELINE.md` with "Start" set to `light` and its "Queue" section, `docs/work-orders/TEMPLATE.md`
+and the `CLAUDE.md` section (items 1, 4 and 7 below, with the light forms of the section's bullets). For `full`, write
+each missing file, in this order, with "Start" set to `full` and no "Queue" section:
 
 1. **`docs/PIPELINE.md`** from `templates/PIPELINE.md`. Fill each setting by reading the project (step 1). For
    what cannot be read (the usage limits, what may land unattended, the look check, the builders at once), ask
    the main session's user once, in one message with all the questions, and write the answers in. Keep a
-   setting's row with "ask the owner" when no answer comes.
+   setting's row with "ask the owner" when no answer comes. "Start" is the argument; "Models" is "the role files'"
+   unless the user names others.
 2. **`docs/PROGRESS.json`** from `templates/PROGRESS.json`. Set `updated` and `about`, then delete every example
    entry, keeping each key with an empty list.
 3. **`docs/LOG.md`** from `templates/LOG.md`, with today's header and one line saying the process was set up. Read
@@ -52,11 +64,12 @@ Write each missing file, in this order:
    Run it: `python3 tools/check_progress.py`. Add it to the project's quick checks and to CI, so that the
    progress file's shape is held by a check and not by a written rule. [A rule that must hold every time lives in
    the project's tests or CI, not in settings, which a cloud session may not load.]
-7. **A "How work is run" section in `CLAUDE.md`** from `templates/CLAUDE-section.md`, if it has none.
+7. **A "How work is run" section in `CLAUDE.md`** from `templates/CLAUDE-section.md`, if it has none: keep the
+   bullets marked for the project's start, and remove the marks and the other start's bullets.
 
-## 4. Check and report
+## 5. Check and report
 
-- Run `python3 tools/check_progress.py` and give its line.
+- Where `tools/check_progress.py` was written, run `python3 tools/check_progress.py` and give its line.
 - Scan what you wrote for the project's "Forbidden content" and for personal details: no names, emails, user
   names, computer names or home-folder paths.
 - Tell the user, in a short list, each file written, each setting filled and where its value came from, and each

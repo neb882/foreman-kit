@@ -11,6 +11,8 @@ holds.
 | Setting | Value |
 |---|---|
 | Main branch | `main` |
+| Start | `light` or `full` |
+| Models | the role files', or `<role>: <alias>` for each role that differs |
 | Quick checks | `<the command a builder runs before a commit>` |
 | Whole suite | `<the command>`, or CI only |
 | CI | `<the workflow whose conclusion counts>`; a documents-only push runs `<what>` |
@@ -22,6 +24,18 @@ holds.
 | Forbidden content | `<what a diff is scanned for before a push>` |
 | Look check | `<what a person must look at before a merge>`, or none |
 | Commit trailer | the session's own, or `<the lines>` |
+
+## Queue
+
+A full start keeps these in `docs/PROGRESS.json` and has no such section.
+
+| Order | What it does | Status |
+|---|---|---|
+| `<ID>` | `<what it does>` | `<written, in flight, held or merged>` |
+
+Waiting for the owner:
+
+- `<question or decision>`
 
 ## The project's own rules
 

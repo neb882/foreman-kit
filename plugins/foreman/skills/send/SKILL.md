@@ -14,7 +14,8 @@ The order is written, read and mended (`/foreman:order`). This skill starts the 
    project's two "Usage limits" nothing new starts. Usage credits are never drawn on. [They are the owner's money.]
 2. **Count what runs.** At most the project's "Builders at once", on orders whose files do not overlap. A builder
    resumed for a fix round counts as one.
-3. **Choose the model** by the kind of order, and name it in the call:
+3. **Choose the model** by the project's "Models" setting for the builder where it names one, else by the kind of
+   order, and name it in the call:
    - a smaller model (the one `foreman:reader`'s role file names), where the order's checks are written down and
      a test can say whether the work is right;
    - a stronger model (the one `foreman:reviewer`'s role file names), where the order changes how results are
@@ -59,7 +60,8 @@ messages may never reach this session: read its branch.
 ## After sending
 
 - Add the order to `in_flight` in `docs/PROGRESS.json` (order, with whom and on which branch, when sent, where its
-  report will be), set its status line to "in flight", and push.
+  report will be), set its status line to "in flight", and push. With "Start" set to `light`, set the status line
+  and the "Queue" row instead (the process skill's `reference/project-file.md`, "A light start").
 - Wait with a tracked watcher, not a scheduled message (`/foreman:checkin`).
 
 ## A next round

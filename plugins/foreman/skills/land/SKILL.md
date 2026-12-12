@@ -56,6 +56,10 @@ the same kind of message, and land the working branch afterwards.
      is made true, and anything the order deferred goes under `deferred`;
    - in `docs/LOG.md`: a dated line (time read from the clock) with what landed and where its report is.
 
+   With "Start" set to `light`, record it in the order's status line and the "Queue" section, and copy the
+   builder's return form into the order under `## Report`: see "A light start" in the process skill's
+   `reference/project-file.md`.
+
    Push the merge and the records together where a push of documents alone starts no CI run, so that the head
    has a run to read.
 4. **Remove the worktree** (`git worktree remove <path>`) and the order's scratch folders. [The disk filled twice

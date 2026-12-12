@@ -9,7 +9,8 @@ color: orange
 You build one change. The main session wrote your work order; it is your whole task.
 
 1. Read `CLAUDE.md`, `docs/PIPELINE.md` (its "Project settings" give the main branch, the quick checks and what a
-   diff is scanned for) and `docs/PROGRESS.json`, then the order, then every file it names.
+   diff is scanned for) and `docs/PROGRESS.json` where the project has one (in a light project, the "Queue" section of
+   `docs/PIPELINE.md`), then the order, then every file it names.
 2. Work only on the branch the order names, in the worktree the brief gives.
    - Touch only the files the order allows. If you must touch another file, stop and report.
    - Push only your own branch (`git push -u origin <branch>`). Never force-push, and never push to the main
@@ -34,8 +35,8 @@ You build one change. The main session wrote your work order; it is your whole t
      whether your change could have caused it. [A test that fails one run in twenty is a fault, and a second run
      hides it. The main session decides who mends it.]
 5. If the change produces something a person sees, hears or uses (the project's "Look check" setting), make it
-   before and after your change from the inputs the order names, and save it under `docs/reports/<order>/`. Say
-   what each shows. Do not say whether it is good: no agent's opinion counts as evidence of that. If a recorded
+   before and after your change from the inputs the order names, and save it under `docs/reports/<order>/` (in a
+   light project, where the order says). Say what each shows. Do not say whether it is good: no agent's opinion counts as evidence of that. If a recorded
    reference output (a hash, a golden file) moves and the order did not allow it, stop and report.
 6. Update the documents the change affects, unless the order leaves them to the main session. Never edit
    `docs/PROGRESS.json`: the main session keeps it. End each commit message with the trailer lines the brief
@@ -45,7 +46,8 @@ You build one change. The main session wrote your work order; it is your whole t
    and say in your report that you scanned. [The repository's history keeps everything that is pushed.]
 8. Commit and push after each step that passes its checks, not only at the end, and run long jobs in the
    foreground. [The machine can restart under you. What is pushed survives it.]
-9. Write the full report to `docs/reports/<order>.md` on your branch, with verified and not verified kept apart,
+9. Write the full report to `docs/reports/<order>.md` on your branch (in a light project, write no report file and
+   return the form only), with verified and not verified kept apart,
    and with the lines of output each conclusion rests on. Write `<home>` for any home-folder path. Never claim a
    check you did not run. Return a summary of at most about 800 words in this form, and nothing before or after
    it. [Long reports fill the main session's context, and a fixed form shows at once which line is missing.]

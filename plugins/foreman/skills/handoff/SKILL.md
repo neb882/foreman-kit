@@ -5,6 +5,9 @@ description: End a main session so that a new one can take over with nothing los
 
 # Handing over the main session
 
+This skill needs the full start. With "Start" set to `light` ("A light start" in the process skill's
+`reference/project-file.md`), tell the user so and ask whether to run `/foreman:setup full`.
+
 A long session costs more with each turn, and a summary of a long chat loses the detail the next step needs. So a
 main session ends once its stretch of work is done, and a new one starts from the repository. [A session can be
 switched, compacted or lost at any time.] Changing the main session's model mid-chat reads the whole chat again at
