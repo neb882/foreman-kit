@@ -15,8 +15,9 @@ full price, so it is done at a handoff.
 
 ## Ending a session
 
-1. **Everything pushed.** No uncommitted work, no unpushed commit, on any branch this session made. `git status`
-   and `git log origin/<branch>..<branch>` for each.
+1. **Everything pushed.** No uncommitted work, no unpushed commit, on any branch this session made. `git status`,
+   and for each `git fetch origin <branch>` and then `git log FETCH_HEAD..<branch>`, which must print nothing. A
+   fetch that fails leaves the branch unpushed or unknown, not pushed.
 2. **Builders accounted for.** Each running builder is either finished and its report read, or left running with
    its branch, its session or agent, and what it was doing written into `in_flight`.
 3. **`in_flight` and `next` are true.** Every order in flight names its branch, who builds it, when it was sent
@@ -40,7 +41,8 @@ Read, in this order:
 3. The current plan, if the project keeps one. Start from what it asks for, not from the log.
 4. `docs/PROGRESS.json`: `for_the_owner`, `open_questions`, `in_flight`, `next`, `decisions_in_force`.
 5. The newest entries of `docs/LOG.md`.
-6. Each order in flight, from its status line down, and its branch: `git fetch` and `git log -3 origin/<branch>`.
+6. Each order in flight, from its status line down, and its branch: `git fetch origin <branch>` and
+   `git log -3 FETCH_HEAD`.
 7. `git status` and `git log -5` of the checkout, in case the last session left work on the machine.
 
 Then read the usage (`mcp__usage-meter__usage`) before starting anything, and run `/foreman:checkin` once to act

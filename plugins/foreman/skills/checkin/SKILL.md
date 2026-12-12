@@ -25,7 +25,8 @@ Reaching the plan's limit only pauses the work. Usage credits are never drawn on
 
 For each entry in `docs/PROGRESS.json`'s `in_flight`:
 
-- `git fetch origin` and read the branch's head and its time: `git log -1 --format='%h %cI %s' origin/<branch>`.
+- `git fetch origin <branch>` and read its head and its time: `git log -1 --format='%h %cI %s' FETCH_HEAD`. Do it
+  a branch at a time: the next fetch writes over `FETCH_HEAD`.
 - A sub-agent: read its latest output. A separate session: `get_session`, and its outcome branch.
 - Look for its report on the branch (`docs/reports/<ID>.md`).
 - **A stall** is 20 minutes with no commit, no new output and no heavy job running. Read its last output and

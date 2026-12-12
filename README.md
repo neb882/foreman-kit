@@ -112,11 +112,11 @@ The kit is itself a light project: its settings and its queue are in `docs/PIPEL
 
 | Check | Result |
 |---|---|
-| `claude plugin validate` on `foreman`, on `usage-meter` and on the marketplace | passes, with warnings only (no version, by design; no author; no description of the marketplace) |
+| `claude plugin validate` on `foreman`, on `usage-meter` and on the marketplace | passes, with warnings only (no version, by design; no author) |
 | The meter's own tests (`claude plugin test plugins/usage-meter`) | 4 pass |
 | The meter's tool has the same name when loaded from this folder | yes: a headless run listed `mcp__usage-meter__usage` with `--plugin-dir` and no such tool without it |
 | `foreman` loaded from this folder (`--plugin-dir`) | a headless run listed its eight skills and six roles, and the `land` skill's text gave the full paths of its two scripts |
-| `land.sh` | landed this repository's third order on 2026-12-12, after a fix. `tools/test_land.sh` tries it in CI against a scratch remote: a failing check, a dirty tree, a good landing and a run on the main branch |
+| `land.sh` | landed this repository's third order on 2026-12-12, after a fix. `tools/test_land.sh` tries it in CI against a scratch remote: a failing check, a dirty tree, a good landing, a run on the main branch, a local main behind the remote's, and a local main with a commit never pushed, which it refuses before any push (a fault an outside review found on 2026-12-12) |
 | Installing from the public repository in a terminal | on 2026-12-12, from an empty home folder with no login: the three commands under "Installing it once for an account" each succeeded |
 | `/foreman:setup light` | run twice in a scratch repository, in headless sessions: once with the plugin loaded from this folder, once with it installed from the public repository and given no other folder to read. Each wrote the settings with a queue, the order template and the `CLAUDE.md` section, and no progress file or log. The second made up an order prefix and said so. `/foreman:setup full` and the move from light to full are not run yet |
 | `wait-for-run.sh` | waited for four of this repository's CI runs on 2026-12-12: each time it printed `checks: success` and ended with status 0. Not yet seen on a failing run |

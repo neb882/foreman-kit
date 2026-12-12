@@ -43,5 +43,28 @@ head=$(git ls-remote origin refs/heads/main | cut -f1)
 git checkout -q main 2>/dev/null
 sh "$land" "$t/msg.txt" >/dev/null 2>&1; [ $? = 2 ] || fail "running on main was not refused with status 2"
 
-[ "$bad" = 0 ] && echo "test_land: 4 cases passed"
+# 5. a local main that is behind the remote's is brought up and the landing goes through
+g clone -q "$t/remote.git" "$t/other" 2>/dev/null
+(cd "$t/other" && echo o > o.txt && git add o.txt && git commit -q -m other && git push -q origin main 2>/dev/null)
+git checkout -q -b work-2
+echo three > d.txt && git add d.txt && git commit -q -m third
+sh "$land" "$t/msg.txt" -- true >/dev/null 2>&1 || fail "a landing with the local main behind the remote's ended with an error"
+head=$(git ls-remote origin refs/heads/main | cut -f1)
+{ git cat-file -e "$head:o.txt" && git cat-file -e "$head:d.txt"; } 2>/dev/null || fail "the remote's main lacks the other clone's file or the branch's"
+
+# 6. a commit on the local main that was never pushed is not carried to the remote: refused before any push
+before=$(git ls-remote origin refs/heads/main | cut -f1)
+git checkout -q main 2>/dev/null
+echo stray > stray.txt && git add stray.txt && git commit -q -m stray
+stray=$(git rev-parse HEAD)
+git checkout -q -b work-3 "$before"
+echo four > e.txt && git add e.txt && git commit -q -m fourth
+sh "$land" "$t/msg.txt" -- true >/dev/null 2>&1; [ $? = 2 ] || fail "a local main with an unpushed commit was not refused with status 2"
+[ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$before" ] || fail "the remote's main moved although the landing was refused"
+git merge-base --is-ancestor "$stray" "$(git ls-remote origin refs/heads/main | cut -f1)" 2>/dev/null && fail "the unpushed commit reached the remote's main"
+[ -z "$(git ls-remote origin refs/heads/work-3)" ] || fail "the branch was pushed although the landing was refused"
+[ "$(git rev-parse main)" = "$stray" ] || fail "the local main lost its commit"
+[ "$(git rev-parse --abbrev-ref HEAD)" = work-3 ] || fail "the refused landing did not stay on the working branch"
+
+[ "$bad" = 0 ] && echo "test_land: 6 cases passed"
 exit $bad

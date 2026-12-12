@@ -29,8 +29,10 @@ The argument is `light` or `full`. With none, ask the user once which they want,
 A `docs/PIPELINE.md` whose settings table has "Start" set to `light` is the kit's own. Write each missing file of
 step 4 below (`docs/PROGRESS.json`, `docs/LOG.md`, `docs/reports/`, `tools/check_progress.py`), move the "Queue"
 section's rows into `docs/PROGRESS.json` (`in_flight`, `next` and what waits for the owner), delete the "Queue"
-section and set "Start" to `full`. In this part, and only here, the skill edits a file that exists: the "Start" row
-and the "Queue" section of `docs/PIPELINE.md`.
+section and set "Start" to `full`. Read the new `docs/PROGRESS.json` back and see every row there before the
+"Queue" section is deleted. Then, in `CLAUDE.md`'s "How work is run" section, put the full forms of the bullets
+in place of the light ones, and touch nothing else in that file. In this part, and only here, the skill edits
+files that exist: the "Start" row and the "Queue" section of `docs/PIPELINE.md`, and those bullets.
 
 ## 3. A project that already has its own process
 

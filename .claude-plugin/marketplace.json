@@ -1,6 +1,9 @@
 {
   "name": "foreman-kit",
-  "owner": { "name": "the owner" },
+  "description": "A work-order process for planned work with Claude Code (roles, skills and templates), and a meter for the plan's usage.",
+  "owner": {
+    "name": "the owner"
+  },
   "plugins": [
     {
       "name": "foreman",

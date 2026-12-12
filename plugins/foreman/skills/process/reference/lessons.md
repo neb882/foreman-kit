@@ -110,3 +110,4 @@ recorded by more than one project appears once.
 | Two sessions could each "fix" the same thing in different ways. | One place decides: the main session changes the code, and a worker only measures and reports. |
 | A message is what someone said happened; the branch is what happened. | A report is read on its branch before it is merged. |
 | A checkout kept no remote-tracking branches, and the landing script, which merged `origin/<main>`, stopped before the merge. | A script fetches a branch by name and uses `FETCH_HEAD`, and its test runs in a checkout of that kind. |
+| A commit left on the local main and never pushed would have gone to the remote's main with a landed branch, unread. An outside review found it. | The landing script refuses, before any push, when the local main holds what the remote's does not. |
