@@ -64,7 +64,7 @@ In this order, as far as usage allows:
 Start a tracked watcher in the tool's background mode, ending when something moves or after at most 50 minutes:
 
 - for CI on a commit, the land skill's script:
-  `sh ${CLAUDE_PLUGIN_ROOT}/skills/land/scripts/wait-for-run.sh <owner/name> <full sha>`
+  `sh ${CLAUDE_PLUGIN_ROOT}/skills/land/scripts/wait-for-run.sh <owner/name> <full sha> <workflow file>`
   (status 0 all passed, 1 one did not, 3 the host could not be asked, 4 still going at the limit);
 - for a builder's branch: a loop that runs `git ls-remote origin <branch>` once a minute and ends when the head
   changes or 50 minutes have passed.

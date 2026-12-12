@@ -14,7 +14,7 @@ When a setting is missing, ask the main session's user once, then write the answ
 | Models | the model for each role where the project differs from the role files; "the role files'" where it does not | the role files' |
 | Quick checks | the command a builder runs before a commit | `uv run pytest tests/test_quick.py` |
 | Whole suite | the command, or "CI only" | `npm test`, or CI only |
-| CI | the workflow whose conclusion counts, and what a documents-only push runs | `tests`; a push of only `docs/` runs the document tests |
+| CI | the file of the workflow whose conclusion counts, and what a documents-only push runs | `tests.yml`; a push of only `docs/` runs the document tests |
 | After a push to main | what to read and open, or "nothing" | the deploy run, then the published address |
 | Order ids | the prefixes in use and what each is for | `FE` features, `HK` housekeeping |
 | Builders at once | a number | 3 |

@@ -222,5 +222,36 @@ echo "$out" | grep -q 'merge main into' && fail "a merge commit that a hook refu
 sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1 || fail "the try after the hook was removed did not land"
 [ "$(git rev-parse "$(rmain)^{tree}")" = "$(git rev-parse "$sha^{tree}")" ] || fail "what landed on main is not the tree that was reviewed"
 
-[ "$bad" = 0 ] && echo "test_land: 15 cases passed"
+# 16. a workflow named by its file: a passed run of another file that carries the same name does not count
+git checkout -q -b work-16
+echo sixteen > p16.txt && git add p16.txt && git commit -q -m sixteenth
+sha=$(git rev-parse HEAD); before=$(rmain)
+ci '@\tchecks\tcompleted\tsuccess\t.github/workflows/docs.yml\tdocs\n'
+FOREMAN_WORKFLOW=checks.yml sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1
+[ $? = 2 ] || fail "a passed run of another file with the workflow's name was not refused with status 2"
+[ "$(rmain)" = "$before" ] || fail "the remote's main moved on a run of another workflow file"
+
+# 17. a checkout switched to another branch while the host is asked: nothing is merged, and that branch is not moved
+git branch aside "$before"
+ci '@\tchecks\tcompleted\tsuccess\t.github/workflows/checks.yml\twork-16\n'
+GH_DO='git checkout -q aside' sh "$land" "$t/msg.txt" "$sha" -- true >/dev/null 2>&1
+[ $? = 2 ] || fail "a checkout switched while the host was asked was not refused with status 2"
+[ "$(rmain)" = "$before" ] || fail "the remote's main moved although the checkout was switched before the merge"
+[ "$(git rev-parse aside)" = "$before" ] || fail "a checkout switched while the host was asked had its new branch moved"
+git checkout -q work-16
+
+# 18. a checkout switched while the main branch is pushed: the merge is on the remote, it is said so with its full
+# id, and neither the branch switched to nor the working branch is moved
+printf '#!/bin/sh\nwhile read -r l ls r rs; do [ "$r" != refs/heads/main ] || git checkout -q aside; done\n' > .git/hooks/pre-push
+chmod +x .git/hooks/pre-push
+out=$(sh "$land" "$t/msg.txt" "$sha" -- true 2>&1); got=$?
+rm -f .git/hooks/pre-push
+[ "$got" = 1 ] || fail "a checkout switched during the push of main ended with status $got, not 1"
+[ "$(git rev-parse "$(rmain)^2")" = "$sha" ] || fail "the reviewed commit is not the merge's second parent on the remote's main"
+echo "$out" | grep -q "$(rmain)" || fail "the merge that was pushed was not named by its full id"
+[ "$(git rev-parse aside)" = "$before" ] || fail "a checkout switched during the push had its new branch moved to the merge"
+[ "$(git rev-parse work-16)" = "$sha" ] || fail "the working branch was moved although the checkout had left it"
+git checkout -q work-16
+
+[ "$bad" = 0 ] && echo "test_land: 18 cases passed"
 exit $bad

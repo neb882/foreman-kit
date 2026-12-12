@@ -1,7 +1,10 @@
 #!/bin/sh
 # Ask the host for the CI runs on one commit until all have ended, and say whether they passed. It only reads.
-# usage: wait-for-run.sh OWNER/NAME FULL_COMMIT_ID [WORKFLOW_NAME]
-#   WORKFLOW_NAME         count only the runs of the workflow with this name. Without it every run on the commit counts.
+# usage: wait-for-run.sh OWNER/NAME FULL_COMMIT_ID [WORKFLOW]
+#   WORKFLOW              count only this workflow's runs. A value that ends in .yml or .yaml is the workflow's file
+#                         (`ci.yml`, or the whole path the host gives). Any other value is its name. Two workflows can
+#                         share a name and never a file. Without it every run on the commit counts.
+#   FOREMAN_WAIT_BRANCH   count only the runs started for this branch. After a landing the merge commit is on two.
 #   FOREMAN_WAIT_SECONDS  seconds between asks (default 60)
 #   FOREMAN_WAIT_LIMIT    seconds to keep asking (default 3000). 0 asks once: for a run that should have ended already.
 # Prints each counted run's name and conclusion once all have ended. Status:
@@ -12,11 +15,12 @@
 #   2  a wrong call
 # Run a long wait in the tool's background mode: a tracked watcher also keeps an idle cloud machine from being given back.
 set -eu
-usage='usage: wait-for-run.sh OWNER/NAME FULL_COMMIT_ID [WORKFLOW_NAME]'
+usage='usage: wait-for-run.sh OWNER/NAME FULL_COMMIT_ID [WORKFLOW]'
 [ $# -eq 2 ] || [ $# -eq 3 ] || { echo "wait-for-run: $usage" >&2; exit 2; }
 repo=$1
 sha=$2
 want=${3:-}
+onbranch=${FOREMAN_WAIT_BRANCH:-}
 case $repo in */*) ;; *) echo "wait-for-run: $usage" >&2; exit 2 ;; esac
 case $sha in *[!0-9a-f]*) echo "wait-for-run: give the full commit id from git rev-parse" >&2; exit 2 ;; esac
 [ ${#sha} -eq 40 ] || { echo "wait-for-run: give the full commit id from git rev-parse" >&2; exit 2; }
@@ -35,12 +39,21 @@ errs=0
 while :; do
   runs=''
   if all=$(gh api "repos/$repo/actions/runs?head_sha=$sha&per_page=100" \
-    --jq '.workflow_runs[] | [.head_sha, .name, .status, (.conclusion // "none")] | @tsv' 2>"$said"); then
+    --jq '.workflow_runs[] | [.head_sha, .name, .status, (.conclusion // "none"), (.path // "-"),
+      (.head_branch // "-")] | @tsv' 2>"$said"); then
     errs=0
-    # Only runs on this very commit, and of the workflow named where one is: another commit's green run is not this one's.
-    runs=$(printf '%s\n' "$all" | awk -F "$tab" -v s="$sha" -v w="$want" '$1 == s && (w == "" || $2 == w)')
+    # Only runs on this very commit, and of the workflow and for the branch named where one is: another commit's
+    # green run is not this one's, and neither is a run of another file that happens to carry the same name.
+    runs=$(printf '%s\n' "$all" | awk -F "$tab" -v s="$sha" -v w="$want" -v b="$onbranch" '
+      function named(   n) {
+        if (w == "") return 1
+        if (w !~ /\.ya?ml$/) return $2 == w
+        n = length($5) - length(w)
+        return $5 == w || (n > 0 && substr($5, n) == "/" w)
+      }
+      $1 == s && named() && (b == "" || $6 == b)')
     if [ -n "$runs" ] && ! printf '%s\n' "$runs" | cut -f3 | grep -qv '^completed$'; then
-      printf '%s\n' "$runs" | while IFS="$tab" read -r commit name status conclusion; do
+      printf '%s\n' "$runs" | while IFS="$tab" read -r commit name status conclusion file onto; do
         echo "$name: $conclusion"
       done
       if printf '%s\n' "$runs" | cut -f4 | grep -Eqv '^(success|skipped|neutral)$'; then
@@ -62,10 +75,10 @@ while :; do
   fi
   if [ "$left" -le 0 ]; then
     if [ -z "$runs" ]; then
-      echo "wait-for-run: no run${want:+ of $want} on $sha yet" >&2
+      echo "wait-for-run: no run${want:+ of $want}${onbranch:+ for branch $onbranch} on $sha yet" >&2
     else
       echo "wait-for-run: the runs on $sha have not all ended" >&2
-      printf '%s\n' "$runs" | while IFS="$tab" read -r commit name status conclusion; do
+      printf '%s\n' "$runs" | while IFS="$tab" read -r commit name status conclusion file onto; do
         echo "$name: $status" >&2
       done
     fi

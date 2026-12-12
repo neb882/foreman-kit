@@ -14,6 +14,7 @@ claude plugin validate plugins/usage-meter
 claude plugin validate .
 claude plugin test plugins/usage-meter      # 5 tests
 sh tools/check.sh                           # the word scan and the line limits below
+sh tools/test_check.sh                      # that scan, on a copy with one fault planted at a time
 sh tools/test_wait.sh                       # the wait script, against a stand-in for the host (`tools/gh_stub.sh`)
 sh tools/test_land.sh                       # the landing script, against a scratch remote and the same stand-in
 ```

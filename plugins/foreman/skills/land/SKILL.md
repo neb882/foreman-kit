@@ -37,9 +37,10 @@ runs `/foreman:review` on the branch's head first. A commit added to the branch 
 head, so the review is not recorded that way.
 
 `FOREMAN_REPO` and `FOREMAN_WORKFLOW` come from the project's settings: the repository on the host, and the "CI"
-row's workflow, the one whose conclusion counts. Give the workflow's name alone, as the host shows it, and not
-the rest of the row. The script asks the host itself for that workflow's runs on the reviewed commit and merges
-only if each has ended and passed. Both are needed: with no workflow named, another workflow's passed run could
+row's workflow, the one whose conclusion counts. Give the workflow's file, such as `ci.yml`, and not the rest of
+the row. Its name as the host shows it is taken too, but two workflows can share a name and never a file. The
+script asks the host itself for that workflow's runs on the reviewed commit and merges only if each has ended and
+passed. Both are needed: with no workflow named, another workflow's passed run could
 stand in for a suite that never ran, so the script refuses before any push. It does not wait: a run still going,
 a failed or cancelled run, no run, or a host that cannot be asked each end the landing with nothing merged.
 `FOREMAN_CI=none` lands without asking, only where the project has no CI on the host. Never set it because a
@@ -60,7 +61,9 @@ does not hold the remote's main branch, and when the local main branch holds a c
 it or move it off first). With a command after `--` it runs it first. It stops before any push if the command
 fails or leaves changes in the tree, and it keeps those changes. With none it says in one line that no check ran.
 Then it pushes the branch, asks about the run, makes the merge commit in a spare worktree on the remote's main
-branch as fetched, pushes it, and brings the working branch and the local main level with it.
+branch as fetched, pushes it, and brings the working branch and the local main level with it. It looks again at
+where the checkout is after it asks the host and after it pushes: a checkout that has left the working branch has
+nothing moved in it.
 
 The checkout stays on the working branch throughout. A merge commit that git will not make (a hook, a signing
 fault) or a push of the main branch that the remote refuses ends with status 1 and changes nothing in the
@@ -77,10 +80,12 @@ the same kind of message, and land the working branch afterwards.
    the tool's background mode:
 
    ```sh
-   sh ${CLAUDE_SKILL_DIR}/scripts/wait-for-run.sh <owner/name> $(git rev-parse HEAD)
+   FOREMAN_WAIT_BRANCH=<main> \
+     sh ${CLAUDE_SKILL_DIR}/scripts/wait-for-run.sh <owner/name> $(git rev-parse HEAD) <workflow file>
    ```
 
-   It asks once a minute, prints each run's name and conclusion when all have ended, and gives up after 50
+   The merge commit is on two branches, so the main branch is named: without it the working branch's run can
+   stand in for the main branch's. Without a workflow, any workflow's run counts. It asks once a minute, prints each run's name and conclusion when all have ended, and gives up after 50
    minutes. It only reads. Its status says how they ended: 0 all passed, 1 one did not, 3 the host could not be
    asked, 4 still going at the limit. This is a second run, on another commit than the one reviewed.
 2. **Open the published result** where the project's "After a push to main" setting names one, and check that it
@@ -95,7 +100,13 @@ the same kind of message, and land the working branch afterwards.
    builder's return form into the order under `## Report`: see "A light start" in the process skill's
    `reference/project-file.md`.
 
-   The records are a commit of their own, pushed after the merge: the script has already pushed the main branch.
+   The records are a commit of their own on top of the merge, made on the working branch. Push it to the main
+   branch and the working branch in one command: `git push origin HEAD:<main> HEAD:<branch>`. [A plain `git push`
+   reached the working branch only, and a fresh clone of the main branch still said the order was in flight.] If
+   the remote refuses it, the main branch has moved: merge it in and push again. Where the project lets nothing
+   reach its main branch without a run of its own, the records wait on the working branch for the next landing,
+   and a handoff says that the working branch holds the true state. Read the order's status line back from the
+   remote (`git fetch origin <main>`, then `git show FETCH_HEAD:<order file>`) before the order is called closed.
    The run that was read is the merge commit's. Where a push of documents alone starts no CI run, say in the
    records which commit the run was on.
 4. **Remove the worktree** (`git worktree remove <path>`) and the order's scratch folders. [The disk filled twice

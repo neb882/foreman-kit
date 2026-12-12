@@ -12,7 +12,7 @@ rules. This file holds the kit's own settings and its queue. Its hard rules are 
 | Models | the role files' |
 | Quick checks | the commands in `CLAUDE.md`, "Checks" |
 | Whole suite | CI only |
-| CI | `checks`; every push runs all of it |
+| CI | `checks.yml`; every push runs all of it |
 | After a push to main | the `checks` run on the head commit; nothing is published |
 | Order ids | `FK` for every order |
 | Builders at once | 1 |
@@ -91,6 +91,22 @@ Waiting for the owner:
      changed during the landing.
   4. If a push of main reports an error and the remote then cannot be asked, the script says the push did not go.
      It should say the outcome is not known, give the merge's full id, and say to fetch and look before a retry.
+- Where the records commit goes after a landing. The land skill now says: to the main branch and the working
+  branch in one push, or, where a project lets nothing reach its main branch without a run of its own, to the
+  working branch until the next landing. Both come from earlier projects. The owner may want one of them only.
+- Left open from an outside review of 06216bd on 2026-12-12, whose probes the main session ran and saw:
+  1. The progress checker passes an in-flight entry whose fields are null and a closed goal with a null outcome,
+     and ends in a traceback on a null `next`. The kit's CI only parses the checker. It needs fixture tests.
+  2. The wait script reads the first 100 runs on a commit and does not say when there are more.
+  3. A workflow given by its name can still be stood in for by another file's workflow of the same name. The
+     file is the form the skills ask for; whether the name is refused outright is not decided.
+  4. The landing script prints no run address. A record of a landing should hold the reviewed commit, the run
+     and the merge on one line, so that it can be checked without rebuilding history.
+  5. The builder is told to scan before its last push and pushes at each passing step. The scan belongs before
+     each push.
+  The same review reported two things in the meter that the main session did not run: its slash command prints a
+  stored figure without the "no current reading" words, and the same reply repeated after both resets is shown as
+  read just now.
 - Whether a landing may name several workflows, and whether a cancelled run beside a passed one of the same
   workflow should stop it. Today one workflow is named and the mixed case is refused. Both wait for a project
   that needs them.

@@ -44,7 +44,7 @@ if [ "$ci" != none ]; then
   case ${FOREMAN_WORKFLOW:-} in
     *[![:space:]]*) ;;
     *)
-      echo "land: set FOREMAN_WORKFLOW to the name of the workflow whose run counts (the project's CI setting)" >&2
+      echo "land: set FOREMAN_WORKFLOW to the workflow whose run counts: its file, such as ci.yml, or its name" >&2
       echo "land: without it, another workflow's passed run could stand in for a suite that never ran" >&2
       exit 2 ;;
   esac
@@ -111,11 +111,18 @@ if [ "$ci" = none ]; then
   echo "land: the host was not asked about CI (FOREMAN_CI=none)"
 else
   echo "land: asking $repo for the run on $sha"
-  FOREMAN_WAIT_LIMIT=0 sh "$here/wait-for-run.sh" "$repo" "$sha" "$FOREMAN_WORKFLOW" || {
+  FOREMAN_WAIT_BRANCH='' FOREMAN_WAIT_LIMIT=0 sh "$here/wait-for-run.sh" "$repo" "$sha" "$FOREMAN_WORKFLOW" || {
     echo "land: no passed run on the reviewed commit, so nothing is merged. $branch is pushed at it" >&2
     exit 2
   }
 fi
+# Asking the host and pushing take time, and a checkout can be switched meanwhile. What is moved at the end is the
+# branch the landing began on, at the reviewed commit, and nothing else.
+still_here() { [ "$(git rev-parse --abbrev-ref HEAD)" = "$branch" ] && [ "$(git rev-parse HEAD)" = "$sha" ]; }
+still_here || {
+  echo "land: the checkout is no longer on $branch at the reviewed commit. Nothing is merged" >&2
+  exit 2
+}
 git fetch -q origin "$main"
 holds_main
 base=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
@@ -150,6 +157,11 @@ if ! git push -q origin "$merge:refs/heads/$main"; then
   echo "land: the push of $main reported an error, and the remote's $main is at the merge all the same"
 fi
 echo "land: $main pushed at $(git rev-parse --short "$merge")"
+still_here || {
+  echo "land: $main is pushed at $merge, and the checkout has left $branch at the reviewed commit" >&2
+  echo "land: nothing here was moved. Bring $branch level with $main by hand. Do not land again" >&2
+  exit 1
+}
 git merge -q --ff-only "$merge" || {
   echo "land: $main is pushed at $merge, and $branch here could not be brought level with it" >&2
   echo "land: the remote's $branch is still at the reviewed commit. Bring both level by hand. Do not land again" >&2

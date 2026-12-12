@@ -3,21 +3,29 @@
 # usage: sh tools/check.sh        from the repository's root; ends with status 1 on any fault
 # Words that must not appear but cannot be listed in a public file (the names of the owner's projects) are read
 # from tools/private-words.txt, one extended regular expression a line, if that file is there. Git ignores it.
+# Every file under the root is scanned but .git, node_modules, that list and this script. A scan that cannot run,
+# such as one for an expression grep cannot read, is a fault and not a pass.
 set -u
 cd "$(dirname "$0")/.." || exit 2
 bad=0
+err=$(mktemp); trap 'rm -f "$err"' EXIT
 scan() { # scan PATTERN WHAT PATH...
   pat=$1; what=$2; shift 2
-  out=$(grep -rnIiE --exclude-dir=.git --exclude=private-words.txt --exclude=check.sh -e "$pat" "$@" 2>/dev/null)
+  out=$(grep -rnIiE --exclude-dir=.git --exclude-dir=node_modules --exclude=private-words.txt --exclude=check.sh \
+    -e "$pat" "$@" 2>"$err")
+  [ $? -lt 2 ] || { echo "check: the scan for $what could not run: $(head -n 1 "$err")"; bad=1; }
   [ -z "$out" ] || { echo "check: $what:"; echo "$out" | cut -c1-160; bad=1; }
 }
-all="README.md CLAUDE.md .claude-plugin .github plugins tools docs"
+all=.
 scan 'claude-(opus|sonnet|haiku|fable|[0-9])|(opus|sonnet|fable|haiku) [0-9]' 'a model identifier' $all
 scan '/home/|/Users/|[A-Za-z]:\\Users' 'a home-folder path' $all
-scan '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(com|net|org|io|dev)' 'an email address' README.md CLAUDE.md .claude-plugin plugins/foreman docs
+scan '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(com|net|org|io|dev)' 'an email address' $all
 scan '\b(sn|sc|tf)-(builder|reader|reviewer|skeptic|adviser|inspector|measurer)\b' "a project's own role name" $all
 if [ -f tools/private-words.txt ]; then
-  while IFS= read -r w; do [ -z "$w" ] || scan "$w" 'a word from tools/private-words.txt' $all; done < tools/private-words.txt
+  # `|| [ -n "$w" ]`: a last line with no newline after it is a line all the same.
+  while IFS= read -r w || [ -n "$w" ]; do
+    [ -z "$w" ] || scan "$w" 'a word from tools/private-words.txt' $all
+  done < tools/private-words.txt
 else
   echo "check: tools/private-words.txt is absent, so project names were not scanned for"
 fi

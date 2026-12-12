@@ -78,5 +78,29 @@ FOREMAN_WAIT_SECONDS=1x2 FOREMAN_WAIT_LIMIT=0 try 2 "a wait between asks that is
 FOREMAN_WAIT_SECONDS=1 FOREMAN_WAIT_LIMIT=1x2 try 2 "a limit that is not a number"
 [ ! -s "$GH_CALLS" ] || fail "the host was asked although a setting was not a number"
 
-[ "$bad" = 0 ] && echo "test_wait: 8 cases passed"
+# 9. a workflow named by its file counts only that file's runs, whatever name another file's workflow carries
+f=.github/workflows
+runs "@\tchecks\tcompleted\tsuccess\t$f/docs.yml\tmain\n"
+try 4 "a passed run of another file with the same name" checks.yml
+echo "$out" | grep -q 'no run of checks.yml' || fail "a file with no run was not named"
+try 0 "the same run asked for by name, which cannot tell the two files apart" checks
+try 0 "the same run asked for by its whole path" "$f/docs.yml"
+runs "@\tchecks\tcompleted\tsuccess\t$f/docs.yml\tmain\n@\tchecks\tcompleted\tfailure\t$f/checks.yml\tmain\n"
+try 1 "a failed run of the file named, beside a passed run of another file" checks.yml
+runs "@\tchecks\tcompleted\tsuccess\t$f/checks.yml\tmain\n@\tchecks\tcompleted\tfailure\t$f/mychecks.yml\tmain\n"
+try 0 "a file whose name only ends like another's" checks.yml
+
+# 10. a branch named counts only the runs started for it: after a landing the merge commit is on two branches
+export FOREMAN_WAIT_BRANCH=main
+runs "@\tchecks\tcompleted\tsuccess\t$f/checks.yml\twork-1\n"
+try 4 "only the working branch's run, when main's was asked for" checks.yml
+echo "$out" | grep -q 'for branch main' || fail "a branch with no run was not named"
+runs "@\tchecks\tcompleted\tsuccess\t$f/checks.yml\twork-1\n@\tchecks\tcompleted\tfailure\t$f/checks.yml\tmain\n"
+try 1 "main's failed run beside the working branch's passed one" checks.yml
+runs "@\tchecks\tcompleted\tfailure\t$f/checks.yml\twork-1\n@\tchecks\tcompleted\tsuccess\t$f/checks.yml\tmain\n"
+try 0 "main's passed run beside the working branch's failed one" checks.yml
+[ "$(echo "$out" | grep -c '^checks: ')" = 1 ] || fail "a run for another branch was printed as counted"
+unset FOREMAN_WAIT_BRANCH
+
+[ "$bad" = 0 ] && echo "test_wait: 10 cases passed"
 exit $bad

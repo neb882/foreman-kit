@@ -33,8 +33,9 @@ A builder has returned its summary or pushed its report. Nothing merges until ea
 
 - Read the report on the branch (`docs/reports/<ID>.md`), not in a message. [The branch is what happened. A
   message is what someone said happened.] With "Start" set to `light` there is no report file: read the builder's
-  return form and its branch's diff, and copy the form into the order under `## Report` ("A light start" in the
-  process skill's `reference/project-file.md`).
+  return form and its branch's diff. The form is copied into the order under `## Report` when the landing is
+  recorded, not now: a commit now would move the reviewed head ("A light start" in the process skill's
+  `reference/project-file.md`).
 - Set each claim beside its own numbers and output lines before anything is closed on it. [An inspector's words
   contradicted a builder's measurement four times, and the measurement was right each time.]
 - A check the report does not show run is not verified. Its "Broken to test" lines show which tests were proved.

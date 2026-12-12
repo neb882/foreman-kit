@@ -14,7 +14,7 @@ holds.
 | Models | the role files', or `<role>: <alias>` for each role that differs |
 | Quick checks | `<the command a builder runs before a commit>` |
 | Whole suite | `<the command>`, or CI only |
-| CI | `<the workflow whose conclusion counts>`; a documents-only push runs `<what>` |
+| CI | `<the file of the workflow whose conclusion counts, such as ci.yml>`; a documents-only push runs `<what>` |
 | After a push to main | `<the deploy run to read and the address to open>`, or nothing |
 | Order ids | `<PREFIX>` for `<what>` |
 | Builders at once | `<number>` |
