@@ -78,6 +78,19 @@ Waiting for the owner:
   wrong kind, and lets two orders share a number; the meter drops the weekly window from its pane after a reply
   with only the 5-hour one, and does not start its pane if the first usage read fails. The checker goes with the
   trial of the full setup.
+- Four faults of the landing script that are left open. An outside review showed each on ae12d20 in scratch
+  repositories on 2026-12-12, and the main session confirmed each by reading the script, not by running it. None
+  moves the remote's main branch to anything unreviewed. Until they are mended a landing is watched, not left to
+  run unattended.
+  1. A working branch that is level with the remote's main runs the check, is pushed and has CI asked about
+     before the script says it is already in main. The refusal belongs before the first push.
+  2. If only the last push, of the working branch, is refused, the script ends with status 1 and names the merge
+     by its short id only. It should give the full id and say that only the branch is left to bring level.
+  3. A commit made on the local main while the landing runs is moved off it when the local main is brought
+     level. No branch holds it afterwards, though the reflog does. The local main should be left alone if it
+     changed during the landing.
+  4. If a push of main reports an error and the remote then cannot be asked, the script says the push did not go.
+     It should say the outcome is not known, give the merge's full id, and say to fetch and look before a retry.
 - Whether a landing may name several workflows, and whether a cancelled run beside a passed one of the same
   workflow should stop it. Today one workflow is named and the mixed case is refused. Both wait for a project
   that needs them.
