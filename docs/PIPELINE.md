@@ -32,15 +32,23 @@ rules. This file holds the kit's own settings and its queue. Its hard rules are 
 
 Next, in order:
 
-1. Run the kit in a project other than itself, from `/foreman:setup` to a landed order.
-2. Run `/foreman:setup full`, and the move from a light start to a full one.
+1. Run the kit in a project other than itself, from `/foreman:setup light` to a landed order, with someone
+   watching. Keep the failing check before the build, the reviewed commit, the run, the merge commit, each retry
+   and each time the owner had to step in.
+2. Run `/foreman:setup full` in a clean project. Separately, run the move from a light start to a full one in a
+   project seeded with a queued order, an order in flight, a question for the owner and the owner's own text in
+   `CLAUDE.md`. See that each survives, run the progress check, and have a fresh session say from the files alone
+   which branch is active, what is next and what waits for the owner.
+3. In a fresh logged-in session with the plugins installed, see that the usage tool answers with both windows, and
+   tell a fresh reading from a stored one. What `send` and `checkin` do when usage cannot be read is not written
+   yet.
 
 Waiting for the owner:
 
 - Adding the marketplace to the account, and a new session that shows whether both plugins load there.
 - Which project is the pilot.
-- On GitHub: deleting the merged branch `fk-03` and setting the repository's description. The owner said yes to
-  both on 2026-12-12, and the session's access refuses branch deletes and settings changes.
+- On GitHub: the repository's description. The owner said yes on 2026-12-12, and the session's access refuses
+  settings changes. The merged branch `fk-03` is gone from GitHub (seen 2026-12-12).
 - Whether the skeptic gets a third verdict, "not reproduced", that keeps a possible blocker in sight. An outside
   review proposed it on 2026-12-12. It is a new rule, so it waits for a project to want it.
 
