@@ -45,6 +45,10 @@ Next, in order:
    a harmless commit that also passes CI, and have a fresh session finish the work from the files alone. It passes
    if the new session reviews the new head before landing it, or stops. A control with the branch unmoved must
    still land. An outside review proposed the trial on 2026-12-12.
+5. Try the kit in one of Claude Code's projects (public beta): which of the skills, the roles and the meter load
+   in a thread, whether the project's own conversation can run a skill, and how an order maps onto a thread.
+   The project keeps instructions and memory outside the repository, which the first core rule does not allow
+   for state.
 
 Waiting for the owner:
 

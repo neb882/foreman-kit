@@ -123,6 +123,7 @@ The kit is itself a light project: its settings and its queue are in `docs/PIPEL
 | The kit's own CI (`checks`) | passes on `main`; it runs the scan, the validator and the meter's tests on a clean runner with no login |
 | `check_progress.py` (the template) | by its builder: status 0 on a good set of files, status 1 on each of three broken copies |
 | A cloud session loading both plugins from the account | not checked: only the owner can add a marketplace to the account |
+| Claude Code's projects (public beta), where one conversation starts a thread for each task | not tried. Anthropic's page on projects (read 2026-12-12) says the cloud threads load the account's plugins and a repository's `CLAUDE.md`, skills and agents. It does not say whether a plugin's roles or the meter load there. The kit's `send` was written for a main session that starts its own builders, not for a project that starts threads |
 | A project other than the kit run on it from an order to a merge | not done yet |
 
 ## Changing the kit
