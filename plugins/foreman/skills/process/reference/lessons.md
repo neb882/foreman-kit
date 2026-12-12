@@ -109,3 +109,4 @@ recorded by more than one project appears once.
 | A cloud session that borrowed a folder on the owner's computer was offered none. | The worker is a session on the owner's computer itself, in its own checkout. |
 | Two sessions could each "fix" the same thing in different ways. | One place decides: the main session changes the code, and a worker only measures and reports. |
 | A message is what someone said happened; the branch is what happened. | A report is read on its branch before it is merged. |
+| A checkout kept no remote-tracking branches, and the landing script, which merged `origin/<main>`, stopped before the merge. | A script fetches a branch by name and uses `FETCH_HEAD`, and its test runs in a checkout of that kind. |

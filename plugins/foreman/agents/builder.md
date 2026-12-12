@@ -15,7 +15,8 @@ You build one change. The main session wrote your work order; it is your whole t
    - Touch only the files the order allows. If you must touch another file, stop and report.
    - Push only your own branch (`git push -u origin <branch>`). Never force-push, and never push to the main
      branch. Retry a push on network errors.
-   - Once your branch is pushed, bring the main branch in with `git merge origin/<main>`, never a rebase. [A
+   - Once your branch is pushed, bring the main branch in with `git fetch origin <main>` and
+     `git merge FETCH_HEAD`, never a rebase. [A
      rebased branch needs a force push. One once had to be pushed under a second name.]
    - Never amend a commit that is pushed or that another branch was made from: mend it with a new commit. [An
      amended commit came back into main by a merge.]

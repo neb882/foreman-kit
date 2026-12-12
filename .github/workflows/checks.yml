@@ -20,6 +20,8 @@ jobs:
         run: |
           if [ -n "$PRIVATE_WORDS" ]; then printf '%s\n' "$PRIVATE_WORDS" > tools/private-words.txt; fi
           sh tools/check.sh
+      - name: The landing script, against a scratch remote
+        run: sh tools/test_land.sh
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code
       - name: Validate both plugins and the marketplace
