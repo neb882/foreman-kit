@@ -19,7 +19,8 @@ Read `mcp__usage-meter__usage`. Compare the week's percent with the project's tw
 - past the first: start nothing new; finish, review and land what is in flight;
 - at the second: stop. Push what is done, record where things stand, tell the owner in one line, and set no wake.
 
-Reaching the plan's limit only pauses the work. Usage credits are never drawn on.
+Reaching the plan's limit only pauses the work. Usage credits are never drawn on. A meter that gives no reading has
+not said that usage is low: start nothing new on this pass, and say so in the log line.
 
 ## 2. What each builder has done
 

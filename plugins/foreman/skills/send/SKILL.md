@@ -12,6 +12,8 @@ The order is written, read and mended (`/foreman:order`). This skill starts the 
 
 1. **Read the usage** (`mcp__usage-meter__usage`) and size the work to what is left. Past the first of the
    project's two "Usage limits" nothing new starts. Usage credits are never drawn on. [They are the owner's money.]
+   A meter that gives no reading has not said that usage is low: read it again after the next reply, and with
+   still none start nothing new.
 2. **Count what runs.** At most the project's "Builders at once", on orders whose files do not overlap. A builder
    resumed for a fix round counts as one.
 3. **Choose the model** by the project's "Models" setting for the builder where it names one, else by the kind of

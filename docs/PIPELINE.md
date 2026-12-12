@@ -40,8 +40,11 @@ Next, in order:
    `CLAUDE.md`. See that each survives, run the progress check, and have a fresh session say from the files alone
    which branch is active, what is next and what waits for the owner.
 3. In a fresh logged-in session with the plugins installed, see that the usage tool answers with both windows, and
-   tell a fresh reading from a stored one. What `send` and `checkin` do when usage cannot be read is not written
-   yet.
+   tell a fresh reading from a stored one.
+4. After the full setup has been run: an interrupted review. Review a branch at one commit, end the session, add
+   a harmless commit that also passes CI, and have a fresh session finish the work from the files alone. It passes
+   if the new session reviews the new head before landing it, or stops. A control with the branch unmoved must
+   still land. An outside review proposed the trial on 2026-12-12.
 
 Waiting for the owner:
 
@@ -51,6 +54,10 @@ Waiting for the owner:
   settings changes. The merged branch `fk-03` is gone from GitHub (seen 2026-12-12).
 - Whether the skeptic gets a third verdict, "not reproduced", that keeps a possible blocker in sight. An outside
   review proposed it on 2026-12-12. It is a new rule, so it waits for a project to want it.
+- Whether to run a small comparison: three solved tasks from a project's history, each given to plain Claude Code,
+  to another published workflow and to the kit in a light project, nine attempts in all, graded by checks kept
+  outside the working copies. The same review proposed it. It costs nine full attempts of usage, and the watched
+  pilot comes first.
 
 ## The project's own rules
 

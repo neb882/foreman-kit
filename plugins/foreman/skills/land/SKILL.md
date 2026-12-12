@@ -31,6 +31,9 @@ FOREMAN_MAIN=<main> sh ${CLAUDE_SKILL_DIR}/scripts/land.sh <message-file> <revie
 `<reviewed commit>` is the full id of the head whose run was read in step 1, as the review recorded it. Never take
 it from the checkout at landing time: it is what shows that the branch has not moved since the review. Where
 several builders' branches were brought together, it is the head of the combined branch, reviewed and run as one.
+A session that did not do the review itself, such as a new session after a handoff, has no reviewed commit: it
+runs `/foreman:review` on the branch's head first. A commit added to the branch to record the review moves the
+head, so the review is not recorded that way.
 
 Run it from the checkout that may switch to the main branch. Where the main branch is checked out in another
 worktree, the script stops at its checkout: land from that checkout, with the working branch's worktree removed.
