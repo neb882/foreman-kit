@@ -25,14 +25,19 @@ merge button. [The host signs a merge it makes with the account's email.]
 Run the shipped script from the working branch:
 
 ```sh
-FOREMAN_MAIN=<main> sh ${CLAUDE_SKILL_DIR}/scripts/land.sh <message-file> -- <quick check command>
+FOREMAN_MAIN=<main> sh ${CLAUDE_SKILL_DIR}/scripts/land.sh <message-file> <reviewed commit> -- <quick check command>
 ```
+
+`<reviewed commit>` is the full id of the head whose run was read in step 1, as the review recorded it. Never take
+it from the checkout at landing time: it is what shows that the branch has not moved since the review. Where
+several builders' branches were brought together, it is the head of the combined branch, reviewed and run as one.
 
 Run it from the checkout that may switch to the main branch. Where the main branch is checked out in another
 worktree, the script stops at its checkout: land from that checkout, with the working branch's worktree removed.
 
-It refuses to run on the main branch, on a detached head, with a dirty tree or with an empty message, and when the
-local main branch holds a commit the remote's does not (push it or move it off first). With a
+It refuses to run on the main branch, on a detached head, with a dirty tree or with an empty message, when the
+branch is not at the reviewed commit (have the new head reviewed and its run read), and when the local main branch
+holds a commit the remote's does not (push it or move it off first). It refuses before any push. With a
 command after `--` it runs it first and stops before any push if it fails; with none it says in one line that no
 check ran. Then it pushes the branch, makes the merge commit on an up-to-date main branch, pushes the main branch,
 and brings the working branch level with it. If it stops, it says which branch it stopped on and that the main

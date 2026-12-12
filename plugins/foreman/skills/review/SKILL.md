@@ -10,7 +10,8 @@ A builder has returned its summary or pushed its report. Nothing merges until ea
 
 ## 1. Read CI on the head commit
 
-- Fetch the branch and print its head: `git fetch origin <branch>`, then `git rev-parse FETCH_HEAD`.
+- Fetch the branch and print its head: `git fetch origin <branch>`, then `git rev-parse FETCH_HEAD`. Keep the full
+  id: it is the commit this review reads, and `/foreman:land` is given it.
 - Read the run on that commit yourself: `gh api "repos/<owner>/<name>/actions/runs?head_sha=<sha>"`, and a
   failed job's log from `gh api repos/<owner>/<name>/actions/runs/<id>/jobs`. [In a cloud session only `gh api`
   is sure to be allowed.] Record its conclusion and its head SHA. Only the run that stands for the whole suite, with the conclusion

@@ -111,3 +111,4 @@ recorded by more than one project appears once.
 | A message is what someone said happened; the branch is what happened. | A report is read on its branch before it is merged. |
 | A checkout kept no remote-tracking branches, and the landing script, which merged `origin/<main>`, stopped before the merge. | A script fetches a branch by name and uses `FETCH_HEAD`, and its test runs in a checkout of that kind. |
 | A commit left on the local main and never pushed would have gone to the remote's main with a landed branch, unread. An outside review found it. | The landing script refuses, before any push, when the local main holds what the remote's does not. |
+| A commit added to a branch after its review would have been landed with it, unread. The same outside review found it. | The landing script is given the full id of the commit reviewed and refuses when the branch is elsewhere. |
