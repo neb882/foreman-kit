@@ -13,7 +13,7 @@ restore each break before the next (`git checkout -- <file>`). Leave the worktre
 clean at the end.
 
 1. Read `CLAUDE.md` and `docs/PIPELINE.md`, then the order, the builder's report in `docs/reports/`, then the
-   whole diff (`git diff origin/<main>...HEAD`), every file of it.
+   whole diff (`git fetch origin <main>`, then `git diff FETCH_HEAD...HEAD`), every file of it.
 2. Check the order against the diff: each thing asked for, each file allowed, each check in "Done when". Run the
    checks yourself and give their last lines.
 3. **Test the tests.** For each new or changed check, guard, piece of arithmetic or branch, break the code it

@@ -10,7 +10,7 @@ A builder has returned its summary or pushed its report. Nothing merges until ea
 
 ## 1. Read CI on the head commit
 
-- Fetch the branch and print its head: `git rev-parse origin/<branch>`.
+- Fetch the branch and print its head: `git fetch origin <branch>`, then `git rev-parse FETCH_HEAD`.
 - Read the run on that commit yourself: `gh api "repos/<owner>/<name>/actions/runs?head_sha=<sha>"`, and a
   failed job's log from `gh api repos/<owner>/<name>/actions/runs/<id>/jobs`. [In a cloud session only `gh api`
   is sure to be allowed.] Record its conclusion and its head SHA. Only the run that stands for the whole suite, with the conclusion
@@ -22,8 +22,8 @@ A builder has returned its summary or pushed its report. Nothing merges until ea
 
 ## 2. Read the whole diff
 
-- `git diff origin/<main>...origin/<branch>`, every file, not only the builder's summary. [A summary names the
-  large changes and leaves out small ones.]
+- `git fetch origin <main>`, then `git diff FETCH_HEAD...<sha>` with the head printed in step 1: every file, not
+  only the builder's summary. [A summary names the large changes and leaves out small ones.]
 - Check it against the order: each thing asked for, each file allowed and nothing else touched, each check in
   "Done when".
 - Scan it and its commit messages for the project's "Forbidden content".

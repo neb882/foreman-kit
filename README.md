@@ -69,9 +69,9 @@ claude --plugin-dir plugins/foreman --plugin-dir plugins/usage-meter
 
 ## Using it in a project
 
-In a session in the project, run `/foreman:setup light` or `/foreman:setup full`; with no argument it asks which. In
-a new project a light start writes `docs/PIPELINE.md` (the project's own settings, rules and queue), the work-order
-template and a "How work is run" section for `CLAUDE.md`. A full start also writes `docs/PROGRESS.json`,
+In a session in the project, run `/foreman:setup light` or `/foreman:setup full`; with no argument it asks which.
+Start with `light`: it is the one that has been run. In a new project a light start writes `docs/PIPELINE.md` (the
+project's own settings, rules and queue), the work-order template and a "How work is run" section for `CLAUDE.md`. A full start also writes `docs/PROGRESS.json`,
 `docs/LOG.md` and the progress check, and is what an unattended run or builders side by side need. In a project that
 already has the hand-written process it changes nothing: it lists what the kit now covers and what the project could
 drop. The settings table's "Models" row names a model for each role where the project differs from the role files.
@@ -112,17 +112,18 @@ The kit is itself a light project: its settings and its queue are in `docs/PIPEL
 
 | Check | Result |
 |---|---|
-| `claude plugin validate` on `foreman`, on `usage-meter` and on the marketplace | passes, with warnings only (no version, by design; no icon; no licence file) |
+| `claude plugin validate` on `foreman`, on `usage-meter` and on the marketplace | passes, with warnings only (no version, by design; no author; no description of the marketplace) |
 | The meter's own tests (`claude plugin test plugins/usage-meter`) | 4 pass |
 | The meter's tool has the same name when loaded from this folder | yes: a headless run listed `mcp__usage-meter__usage` with `--plugin-dir` and no such tool without it |
 | `foreman` loaded from this folder (`--plugin-dir`) | a headless run listed its eight skills and six roles, and the `land` skill's text gave the full paths of its two scripts |
 | `land.sh` | landed this repository's third order on 2026-12-12, after a fix. `tools/test_land.sh` tries it in CI against a scratch remote: a failing check, a dirty tree, a good landing and a run on the main branch |
-| `/foreman:setup light` | run once in a scratch repository, in a headless session given the plugin's folder to read: it wrote the settings with a queue, the order template and the `CLAUDE.md` section, and no progress file or log. `/foreman:setup full` and the move from light to full are not run yet |
+| Installing from the public repository in a terminal | on 2026-12-12, from an empty home folder with no login: the three commands under "Installing it once for an account" each succeeded |
+| `/foreman:setup light` | run twice in a scratch repository, in headless sessions: once with the plugin loaded from this folder, once with it installed from the public repository and given no other folder to read. Each wrote the settings with a queue, the order template and the `CLAUDE.md` section, and no progress file or log. The second made up an order prefix and said so. `/foreman:setup full` and the move from light to full are not run yet |
 | `wait-for-run.sh` | waited for four of this repository's CI runs on 2026-12-12: each time it printed `checks: success` and ended with status 0. Not yet seen on a failing run |
 | The kit's own CI (`checks`) | passes on `main`; it runs the scan, the validator and the meter's tests on a clean runner with no login |
 | `check_progress.py` (the template) | by its builder: status 0 on a good set of files, status 1 on each of three broken copies |
 | A cloud session loading both plugins from the account | not checked: only the owner can add a marketplace to the account |
-| A project run on the kit from an order to a merge | not done yet |
+| A project other than the kit run on it from an order to a merge | not done yet |
 
 ## Changing the kit
 

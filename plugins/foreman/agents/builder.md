@@ -43,9 +43,10 @@ You build one change. The main session wrote your work order; it is your whole t
 6. Update the documents the change affects, unless the order leaves them to the main session. Never edit
    `docs/PROGRESS.json`: the main session keeps it. End each commit message with the trailer lines the brief
    gives.
-7. **Before your final push,** scan your branch's diff (`git diff origin/<main>...HEAD`) and its commit messages
-   for what the project's "Forbidden content" setting and `CLAUDE.md`'s hard rules name. Remove what you find,
-   and say in your report that you scanned. [The repository's history keeps everything that is pushed.]
+7. **Before your final push,** scan your branch's diff (`git fetch origin <main>`, then
+   `git diff FETCH_HEAD...HEAD`) and its commit messages for what the project's "Forbidden content" setting and
+   `CLAUDE.md`'s hard rules name. Remove what you find, and say in your report that you scanned. [The
+   repository's history keeps everything that is pushed.]
 8. Commit and push after each step that passes its checks, not only at the end, and run long jobs in the
    foreground. [The machine can restart under you. What is pushed survives it.]
 9. Write the full report to `docs/reports/<order>.md` on your branch (in a light project, write no report file and
