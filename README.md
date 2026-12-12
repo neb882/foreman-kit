@@ -8,8 +8,8 @@ The owner built this process by hand in five projects and copied it from each to
 the shared part as two Claude Code plugins, so that a project keeps only what is its own.
 
 **Standing:** first version, 2026-12-11. Both plugins are here and checked as the table under "What has been
-checked" says. No project has been run on the kit yet, and no cloud session has loaded it from an account. The
-repository has no licence file yet.
+checked" says. No project has been run on the kit yet, and no cloud session has loaded it from an account. It is
+under the MIT licence (`LICENSE`).
 
 ## What is in it
 
@@ -94,7 +94,8 @@ The roles are agent types: `foreman:builder`, `foreman:reader`, `foreman:reviewe
 | The meter's tool has the same name when loaded from this folder | yes: a headless run listed `mcp__usage-meter__usage` with `--plugin-dir` and no such tool without it |
 | `foreman` loaded from this folder (`--plugin-dir`) | a headless run listed its eight skills and six roles, and the `land` skill's text gave the full paths of its two scripts |
 | `land.sh` | tried by its builder in a scratch repository: a landing with and without a quick check, a failing check, and each refusal. Not yet used on a real project |
-| `wait-for-run.sh` | syntax checked, and run against a stand-in for `gh` only. Not yet run against a real CI run |
+| `wait-for-run.sh` | waited for this repository's first CI run on 2026-12-12: it printed `checks: success` and ended with status 0. Not yet seen on a failing run |
+| The kit's own CI (`checks`) | passes on `main`; it runs the scan, the validator and the meter's tests on a clean runner with no login |
 | `check_progress.py` (the template) | by its builder: status 0 on a good set of files, status 1 on each of three broken copies |
 | A cloud session loading both plugins from the account | not checked: only the owner can add a marketplace to the account |
 | A project run on the kit from an order to a merge | not done yet |
