@@ -30,6 +30,11 @@ rules. This file holds the kit's own settings and its queue. Its hard rules are 
 | `FK-02` | the marketplace file and the `usage-meter` plugin | merged at 033b894 |
 | `FK-03` | a light start, a models setting, the core rules told apart | merged at 6078a6a |
 
+A commit under the wrong message: 0d40e05 (2026-12-12) carries the message of the commit before it. It holds
+the wait script's workflow file and branch, the landing script's second look at the checkout, the wider scan
+with `tools/test_check.sh`, and the land skill's words on where the records commit goes. The commit after it
+says so in full. [The message file was not rewritten before the commit, and a pushed commit is not reworded.]
+
 Next, in order:
 
 1. Run the kit in a project other than itself, from `/foreman:setup light` to a landed order, with someone
