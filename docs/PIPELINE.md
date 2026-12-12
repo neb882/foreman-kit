@@ -48,7 +48,8 @@ Next, in order:
 5. Try the kit in one of Claude Code's projects (public beta): which of the skills, the roles and the meter load
    in a thread, whether the project's own conversation can run a skill, and how an order maps onto a thread.
    The project keeps instructions and memory outside the repository, which the first core rule does not allow
-   for state.
+   for state. `docs/projects-trial.md` has the steps and what to send back. The owner's account had no plugin
+   enabled on 2026-12-12, so the main session could not run it.
 
 Waiting for the owner:
 
