@@ -5,6 +5,9 @@ description: One pass of an unattended run. Reads the usage meter against the pr
 
 # One check-in
 
+This skill needs the full start. With "Start" set to `light` ("A light start" in the process skill's
+`reference/project-file.md`), tell the user so and ask whether to run `/foreman:setup full`.
+
 The rules behind each step are in the process skill's `reference/unattended.md`. Work from commits and their
 times, not from when something was expected.
 

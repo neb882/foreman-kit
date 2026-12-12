@@ -1,0 +1,47 @@
+#!/bin/sh
+# Try plugins/foreman/skills/land/scripts/land.sh against a scratch remote. Ends with status 1 on any fault.
+# usage: sh tools/test_land.sh        from the repository's root
+# The clone it makes keeps no remote-tracking branches, as some cloud checkouts do: a script that merges
+# `origin/<main>` stops there.
+set -u
+land=$(cd "$(dirname "$0")/.." && pwd)/plugins/foreman/skills/land/scripts/land.sh
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+bad=0
+fail() { echo "test_land: $1"; bad=1; }
+g() { git -c user.name=test -c user.email=test@example.invalid -c init.defaultBranch=main "$@"; }
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
+
+g init -q --bare "$t/remote.git"
+g init -q "$t/work" && cd "$t/work" || exit 2
+git remote add origin "$t/remote.git"
+git config --unset-all remote.origin.fetch            # no remote-tracking branches
+echo one > a.txt && git add a.txt && git commit -q -m first && git push -q origin main 2>/dev/null
+git checkout -q -b work-1
+echo two > b.txt && git add b.txt && git commit -q -m second
+printf 'Merge work-1\n\nA trailer line\n' > "$t/msg.txt"
+
+# 1. a failing check stops before any push
+sh "$land" "$t/msg.txt" -- false >/dev/null 2>&1 && fail "a failing check did not stop the landing"
+[ -z "$(git ls-remote origin refs/heads/work-1)" ] || fail "the branch was pushed although the check failed"
+
+# 2. a dirty tree is refused
+echo x > c.txt
+sh "$land" "$t/msg.txt" >/dev/null 2>&1; [ $? = 2 ] || fail "a dirty tree was not refused with status 2"
+rm c.txt
+
+# 3. a landing with a passing check
+pre=$(git rev-parse work-1)
+out=$(sh "$land" "$t/msg.txt" -- true 2>&1) || fail "a good landing ended with an error: $(echo "$out" | tail -2 | tr '\n' ' ')"
+head=$(git ls-remote origin refs/heads/main | cut -f1)
+[ "$(git rev-list --parents -n 1 "$head" 2>/dev/null | wc -w)" = 3 ] || fail "the remote's main is not a merge commit"
+[ "$(git rev-parse "$head^2" 2>/dev/null)" = "$pre" ] || fail "the merge's second parent is not the branch"
+[ "$(git log -1 --format=%s "$head" 2>/dev/null)" = "Merge work-1" ] || fail "the merge does not carry the message file's text"
+[ "$(git ls-remote origin refs/heads/work-1 | cut -f1)" = "$head" ] || fail "the branch was not brought level with main"
+[ "$(git rev-parse --abbrev-ref HEAD)" = work-1 ] || fail "the landing did not end on the working branch"
+
+# 4. main itself is refused
+git checkout -q main 2>/dev/null
+sh "$land" "$t/msg.txt" >/dev/null 2>&1; [ $? = 2 ] || fail "running on main was not refused with status 2"
+
+[ "$bad" = 0 ] && echo "test_land: 4 cases passed"
+exit $bad

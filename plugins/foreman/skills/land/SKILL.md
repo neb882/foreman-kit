@@ -28,6 +28,9 @@ Run the shipped script from the working branch:
 FOREMAN_MAIN=<main> sh ${CLAUDE_SKILL_DIR}/scripts/land.sh <message-file> -- <quick check command>
 ```
 
+Run it from the checkout that may switch to the main branch. Where the main branch is checked out in another
+worktree, the script stops at its checkout: land from that checkout, with the working branch's worktree removed.
+
 It refuses to run on the main branch, on a detached head, with a dirty tree or with an empty message. With a
 command after `--` it runs it first and stops before any push if it fails; with none it says in one line that no
 check ran. Then it pushes the branch, makes the merge commit on an up-to-date main branch, pushes the main branch,
@@ -55,6 +58,10 @@ the same kind of message, and land the working branch afterwards.
    - in `docs/PROGRESS.json`: the order leaves `in_flight`, its goal's `orders` and `rounds` are updated, `next`
      is made true, and anything the order deferred goes under `deferred`;
    - in `docs/LOG.md`: a dated line (time read from the clock) with what landed and where its report is.
+
+   With "Start" set to `light`, record it in the order's status line and the "Queue" section, and copy the
+   builder's return form into the order under `## Report`: see "A light start" in the process skill's
+   `reference/project-file.md`.
 
    Push the merge and the records together where a push of documents alone starts no CI run, so that the head
    has a run to read.

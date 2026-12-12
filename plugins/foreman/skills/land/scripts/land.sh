@@ -27,9 +27,10 @@ else
   echo "land: no check run (none given after --)"
 fi
 git push -q -u origin "$branch"
+# FETCH_HEAD, not origin/$main: some checkouts keep no remote-tracking branches.
 git fetch -q origin "$main"
-git checkout -q "$main"
-git merge -q --ff-only "origin/$main"
+git checkout -q "$main" 2>/dev/null || git checkout -q -b "$main" FETCH_HEAD
+git merge -q --ff-only FETCH_HEAD
 git merge -q --no-ff "$branch" -F "$msg"
 git push -q origin "$main"
 echo "land: $main pushed at $(git rev-parse --short HEAD)"

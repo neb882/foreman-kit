@@ -34,8 +34,10 @@ Some rules are the core of the process: an order has its checks written down bef
 before it is sent, and the run on the head commit is read by the main session. Others are the owner's own choices,
 kept because each was paid for: the main branch only from a local merge, the plain writing style, the scan for
 personal details. `plugins/foreman/skills/process/reference/lessons.md` gives what went wrong behind each rule. A
-project narrows or lifts a rule in its own `docs/PIPELINE.md`, with a date and a reason. A lighter way to start, with
-fewer files and roles, is not built yet.
+project narrows or lifts a rule in its own `docs/PIPELINE.md`, with a date and a reason.
+`/foreman:setup light` writes a light start: `docs/PIPELINE.md` with its settings and a "Queue" section, the
+work-order template and the `CLAUDE.md` section, with no progress file, log or report files. `/foreman:setup full`
+adds the rest later and moves the queue into `docs/PROGRESS.json`.
 
 ## Installing it once for an account
 
@@ -66,10 +68,12 @@ claude --plugin-dir plugins/foreman --plugin-dir plugins/usage-meter
 
 ## Using it in a project
 
-In a session in the project, run `/foreman:setup`. In a new project it writes the few files the process needs:
-`docs/PIPELINE.md` (the project's own settings and rules), `docs/PROGRESS.json`, `docs/LOG.md` and the work-order
-template. In a project that already has the hand-written process it changes nothing: it lists what the kit now
-covers and what the project could drop.
+In a session in the project, run `/foreman:setup light` or `/foreman:setup full`; with no argument it asks which. In
+a new project a light start writes `docs/PIPELINE.md` (the project's own settings, rules and queue), the work-order
+template and a "How work is run" section for `CLAUDE.md`. A full start also writes `docs/PROGRESS.json`,
+`docs/LOG.md` and the progress check, and is what an unattended run or builders side by side need. In a project that
+already has the hand-written process it changes nothing: it lists what the kit now covers and what the project could
+drop. The settings table's "Models" row names a model for each role where the project differs from the role files.
 
 A project's `docs/PIPELINE.md` stays the place for everything that is the project's own: its checks, its limits,
 what must be looked at before a merge, what may land while the owner is away. A project's own role file in

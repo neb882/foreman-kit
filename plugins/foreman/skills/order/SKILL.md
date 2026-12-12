@@ -45,8 +45,8 @@ shared rules are in `/foreman:process`; the project's settings are in `docs/PIPE
 - **Try each check in "Done when" once.** Run its command on the current code, or work its arithmetic, and see
   that it can fail now and can pass once the order is done. [Checks that could not be met reached builders in
   earlier projects.]
-- **Start `foreman:reader` on it** (its model is in its role file), with the order's path and the paths of the
-  session, and mend the order for each point it finds. [Of the first orders sent without a read, three each came
+- **Start `foreman:reader` on it** (the project's "Models" setting for the reader, else its role file's), with
+  the order's path and the paths of the session, and mend the order for each point it finds. [Of the first orders sent without a read, three each came
   back for a second round over something a read would have found.] A project may limit reads to orders that touch
   its hard rules or its core; its `docs/PIPELINE.md` says so.
 - An order that sets the limits of a hard rule (an exception the owner granted) is committed before the build,
@@ -57,7 +57,9 @@ shared rules are in `/foreman:process`; the project's settings are in `docs/PIPE
 1. Commit the order file by path. A pushed order is the record; an order only in a session's memory is lost with
    the session.
 2. When it is sent, add it to `docs/PROGRESS.json`'s `in_flight`: the order, with whom (agent or session, and its
-   branch), when it was sent, and where its report will be. Change its status line to say it is in flight.
+   branch), when it was sent, and where its report will be. Change its status line to say it is in flight. With
+   "Start" set to `light`, the "Queue" section and the status line are the record: see the process skill's
+   `reference/project-file.md`, "A light start".
 3. If a deciding CI run is in progress on the branch you would push to, and a new push would cancel it, keep new
    order files out of the tree (unstaged and uncommitted) until that run has ended.
 
