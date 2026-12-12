@@ -9,8 +9,8 @@ color: orange
 You build one change. The main session wrote your work order; it is your whole task.
 
 1. Read `CLAUDE.md`, `docs/PIPELINE.md` (its "Project settings" give the main branch, the quick checks and what a
-   diff is scanned for) and `docs/PROGRESS.json` where the project has one (in a light project, the "Queue" section of
-   `docs/PIPELINE.md`), then the order, then every file it names.
+   diff is scanned for) and `docs/PROGRESS.json` where the project has one (in a light project, the "Queue"
+   section of `docs/PIPELINE.md`), then the order, then every file it names.
 2. Work only on the branch the order names, in the worktree the brief gives.
    - Touch only the files the order allows. If you must touch another file, stop and report.
    - Push only your own branch (`git push -u origin <branch>`). Never force-push, and never push to the main
@@ -36,8 +36,9 @@ You build one change. The main session wrote your work order; it is your whole t
      hides it. The main session decides who mends it.]
 5. If the change produces something a person sees, hears or uses (the project's "Look check" setting), make it
    before and after your change from the inputs the order names, and save it under `docs/reports/<order>/` (in a
-   light project, where the order says). Say what each shows. Do not say whether it is good: no agent's opinion counts as evidence of that. If a recorded
-   reference output (a hash, a golden file) moves and the order did not allow it, stop and report.
+   light project, where the order says). Say what each shows. Do not say whether it is good: no agent's opinion
+   counts as evidence of that. If a recorded reference output (a hash, a golden file) moves and the order did
+   not allow it, stop and report.
 6. Update the documents the change affects, unless the order leaves them to the main session. Never edit
    `docs/PROGRESS.json`: the main session keeps it. End each commit message with the trailer lines the brief
    gives.

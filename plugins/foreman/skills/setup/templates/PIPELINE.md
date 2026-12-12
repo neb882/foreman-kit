@@ -1,8 +1,7 @@
 # How work is run
 
 This project runs the foreman process. The plugin's `process` skill holds the shared rules, its roles are the
-`foreman:` agents, and its skills (`/foreman:order`, `send`, `review`, `land`, `checkin`, `handoff`) say how each
-step is done. This file holds the project's settings, which the skills read, and the rules and lessons that are
+`foreman:` agents, and its other skills say how each step is done. This file holds the project's settings, which the skills read, and the rules and lessons that are
 the project's own. Each rule gives its reason in brackets, so that it can be dropped once the reason no longer
 holds.
 

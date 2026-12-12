@@ -1,9 +1,7 @@
 ## How work is run
 
 This project runs the foreman process (the `foreman` plugin). `docs/PIPELINE.md` holds the project's settings and
-its own rules; the plugin's `process` skill holds the shared rules. Each bullet below that has two forms is marked
-with the start it is for, `light` or `full`; setup keeps the one that matches the project's "Start" setting and
-deletes the other and its marks. In short:
+its own rules; the plugin's `process` skill holds the shared rules. In short:
 
 - (light) State lives in the repository: the "Queue" section of `docs/PIPELINE.md` (read it first), each order's
   status line and `docs/work-orders/`. Only the main session edits the queue.

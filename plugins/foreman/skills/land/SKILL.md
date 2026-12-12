@@ -28,6 +28,9 @@ Run the shipped script from the working branch:
 FOREMAN_MAIN=<main> sh ${CLAUDE_SKILL_DIR}/scripts/land.sh <message-file> -- <quick check command>
 ```
 
+Run it from the checkout that may switch to the main branch. Where the main branch is checked out in another
+worktree, the script stops at its checkout: land from that checkout, with the working branch's worktree removed.
+
 It refuses to run on the main branch, on a detached head, with a dirty tree or with an empty message. With a
 command after `--` it runs it first and stops before any push if it fails; with none it says in one line that no
 check ran. Then it pushes the branch, makes the merge commit on an up-to-date main branch, pushes the main branch,
